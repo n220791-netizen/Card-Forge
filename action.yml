@@ -1,0 +1,28 @@
+name: "CardForge"
+description: "Validate AI project cards, model cards, dataset cards, and evaluation cards."
+author: "CardForge Maintainers"
+inputs:
+  config:
+    description: "Path to cardforge.toml"
+    required: false
+    default: "cardforge.toml"
+  format:
+    description: "Output format: text, json, or sarif"
+    required: false
+    default: "text"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+    - name: Install CardForge from checked-out action
+      shell: bash
+      run: python -m pip install .
+    - name: Run CardForge lint
+      shell: bash
+      run: cardforge lint --config "${{ inputs.config }}" --format "${{ inputs.format }}"
+branding:
+  icon: "shield"
+  color: "blue"

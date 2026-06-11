@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cardforge-ai"
+version = "1.3.0"
+description = "Offline evidence-backed trust cards and release-readiness checks for AI repositories."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "CardForge Maintainers" }
+]
+keywords = ["ai", "model-card", "dataset-card", "evaluation", "open-source", "governance", "cli", "responsible-ai"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Documentation",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2.1",
+  "twine>=5.0.0",
+  "pytest>=8.0.0",
+  "ruff>=0.5.0",
+  "mypy>=1.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/cardforge/cardforge"
+Documentation = "https://github.com/cardforge/cardforge/tree/main/docs"
+Issues = "https://github.com/cardforge/cardforge/issues"
+Source = "https://github.com/cardforge/cardforge"
+
+[project.scripts]
+cardforge = "cardforge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cardforge = ["templates/*", "py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["cardforge"]
