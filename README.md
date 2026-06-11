@@ -1,22 +1,183 @@
 # CardForge
 
-CardForge is an offline, publishable Python CLI that turns AI repositories into reviewable, release-ready projects.
+**AI project intelligence, trust documentation, and release-readiness checks for modern AI repositories.**
 
-It scans a repository, detects evidence such as model providers, AI frameworks, data files, evaluation assets, tests, workflows, environment variable names, and deployment signals, then generates structured trust documentation for the project.
+CardForge analyzes an AI codebase and generates evidence-backed Markdown files that explain what the project does, which AI systems it uses, what data it touches, what risks exist, and whether the repository is ready for release.
 
-No API key is required. The "magic" is deterministic static analysis, not an LLM call.
+It is designed for AI applications, model repositories, datasets, evaluation suites, RAG systems, and agentic workflows.
 
-## What changed in 1.3
+```bash
+pip install cardforge-ai
+cardforge analyze
+cardforge init --type ai-application --name "My AI Project" --yes
+cardforge lint
+```
 
-CardForge is now GitHub-to-PyPI release ready. The project includes a Trusted Publishing workflow, a release tag/version guard, distribution validation, and maintainer publishing documentation.
+---
 
-CardForge also produces more precise generated cards. `cardforge analyze` and `cardforge init` do not only list dependencies; they attach evidence to specific files and lines where possible. The scanner extracts provider imports, model names, environment variable names, routes, prompt/template signals, RAG/vector signals, tool-calling signals, dataset schema hints, and redacted secret-like findings.
+## Why CardForge exists
 
-The generated `AI_PROJECT_CARD.md` includes a **Codebase Analysis** section so reviewers can see why CardForge made each claim.
+Open-source AI repositories often look impressive but are difficult to trust.
 
-## What CardForge creates
+A reviewer usually has to manually inspect the repository to answer basic questions:
 
-Depending on the project type, CardForge can generate:
+- Which model providers are used?
+- Is this using OpenAI, Azure OpenAI, Anthropic, Gemini, Ollama, Hugging Face, LangChain, LlamaIndex, or another framework?
+- Does the project use RAG, vector search, tools, agents, or function calling?
+- What data files or datasets are present?
+- Are there evaluation tests?
+- Are risks and limitations documented?
+- Is there a release-readiness process?
+- Can this be safely adopted by another developer?
+
+CardForge reduces that manual review work by scanning the repository and generating documentation from real codebase evidence.
+
+CardForge does **not** only generate templates. The core product is **AI codebase understanding**. Markdown files are simply the output.
+
+---
+
+## What CardForge does
+
+CardForge performs deterministic offline static analysis and produces trust artifacts for AI projects.
+
+It can:
+
+- scan a repository for AI-related evidence
+- detect model providers, frameworks, prompts, routes, datasets, tests, workflows, and deployment signals
+- attach findings to source files and line numbers where possible
+- generate AI project cards, model cards, dataset cards, evaluation cards, limitation notes, and CI workflows
+- validate generated documentation in local development and CI
+- export reports as Markdown, JSON, or SARIF
+- help maintainers publish and enforce release-readiness standards
+
+No AI API key is required.
+
+No repository content is sent to an external service.
+
+---
+
+## Key features
+
+| Feature | Description |
+|---|---|
+| Offline analysis | Reads local files only; no cloud calls required |
+| Evidence-backed reports | Findings include source file and line references when possible |
+| AI provider detection | Detects OpenAI, Azure OpenAI, Anthropic, Gemini, Ollama, Hugging Face, LangChain, LlamaIndex, Semantic Kernel, and related signals |
+| RAG and agent detection | Detects vector stores, retrievers, embeddings, tools, agents, and function-calling patterns |
+| Dataset discovery | Detects data-like files and extracts schema hints from common formats |
+| Risk signals | Flags missing evaluations, missing tests, prompt-injection exposure, secret-like values, and incomplete release metadata |
+| Trust cards | Generates `AI_PROJECT_CARD.md`, `MODEL_CARD.md`, `DATASET_CARD.md`, `EVAL_CARD.md`, and limitations docs |
+| CI ready | Includes GitHub Actions workflows for pull-request validation |
+| Package ready | Structured as a Python package with PyPI Trusted Publishing support |
+| Zero runtime dependencies | Uses the Python standard library for core functionality |
+
+---
+
+## Installation
+
+### From PyPI
+
+```bash
+python -m pip install cardforge-ai
+```
+
+Verify the CLI:
+
+```bash
+cardforge --version
+```
+
+Expected output:
+
+```text
+cardforge 1.3.0
+```
+
+### From source
+
+```bash
+git clone https://github.com/YOUR_USERNAME/cardforge.git
+cd cardforge
+python -m pip install .
+cardforge --version
+```
+
+### Editable development install
+
+```bash
+python -m pip install -e .[dev]
+```
+
+---
+
+## Quick start
+
+Run CardForge inside an AI repository:
+
+```bash
+cd path/to/your-ai-project
+cardforge analyze
+```
+
+Generate trust documentation:
+
+```bash
+cardforge init --type ai-application --name "My AI Project" --yes
+```
+
+Validate the generated files:
+
+```bash
+cardforge lint
+```
+
+View release-readiness status:
+
+```bash
+cardforge status
+```
+
+Get deterministic improvement suggestions:
+
+```bash
+cardforge suggest
+```
+
+---
+
+## Example: using CardForge in an existing project
+
+```bash
+cd ~/Downloads/AIVA
+
+cardforge analyze --format markdown --output cardforge-analysis.md
+
+cardforge init \
+  --type ai-application \
+  --name "AIVA" \
+  --yes
+
+cardforge lint
+cardforge status
+```
+
+If the generated files already exist and you want to regenerate them after code changes:
+
+```bash
+cardforge init --type ai-application --name "AIVA" --yes --force
+```
+
+To generate generic files without repository analysis:
+
+```bash
+cardforge init --type ai-application --name "AIVA" --yes --no-magic
+```
+
+---
+
+## What CardForge generates
+
+Depending on the project type and detected evidence, CardForge can create:
 
 ```text
 cardforge.toml
@@ -29,132 +190,175 @@ CITATION.cff
 .github/workflows/cardforge.yml
 ```
 
-## Core features
+### `AI_PROJECT_CARD.md`
 
-- Evidence-backed `cardforge init` that drafts cards from repository signals.
-- `cardforge analyze` to show what CardForge detected before writing files.
-- `cardforge lint` to enforce required sections, non-empty content, placeholders, README, license, and workflow presence.
-- `cardforge status` for a compact release-readiness summary.
-- `cardforge suggest` for deterministic remediation guidance.
-- `cardforge export` for Markdown or JSON reports.
-- SARIF output for code scanning integrations.
-- GitHub Action workflow generation for pull-request checks.
-- No runtime dependencies outside the Python standard library.
-- No AI provider API keys.
+Explains the complete AI system:
 
-## Install
+- project summary
+- users
+- capabilities
+- inputs and outputs
+- model/provider signals
+- data sources
+- risks
+- human oversight
+- deployment notes
+- codebase analysis evidence
 
-From source:
+### `MODEL_CARD.md`
 
-```bash
-python -m pip install .
-cardforge --version
+Explains model usage:
+
+- detected or declared model names
+- provider/source
+- intended use
+- out-of-scope use
+- evaluation requirements
+- limitations
+- safety notes
+
+### `DATASET_CARD.md`
+
+Explains data sources:
+
+- data files and schema hints
+- dataset source
+- intended use
+- privacy and consent notes
+- limitations
+- citation requirements
+
+### `EVAL_CARD.md`
+
+Explains evaluation readiness:
+
+- test or benchmark assets
+- metrics
+- baseline expectations
+- known failure cases
+- regression policy
+
+### `docs/limitations.md`
+
+Documents known limitations, static-analysis assumptions, and review requirements.
+
+---
+
+## How the analysis works
+
+CardForge scans repository files and extracts signals from:
+
+| Evidence area | Examples |
+|---|---|
+| Package metadata | `pyproject.toml`, `package.json` |
+| Imports | `openai`, `anthropic`, `langchain`, `llama_index`, `transformers`, `semantic_kernel` |
+| Model strings | `gpt-4o`, `gpt-4o-mini`, `claude-*`, `gemini-*`, deployment names |
+| Environment variable names | `OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, `ANTHROPIC_API_KEY` |
+| Prompt signals | system prompts, instruction templates, prompt files |
+| RAG signals | vector stores, retrievers, embeddings, FAISS, Chroma, Pinecone, Qdrant |
+| Agent/tool signals | tool calls, function calling, agent executors, action handlers |
+| Routes | FastAPI, Flask, Django, Express, and similar API surfaces |
+| Data files | CSV, JSON, JSONL, Parquet, data directories, dataset paths |
+| Evaluations | `evals/`, `benchmarks/`, test suites, golden datasets |
+| Release signals | README, license, workflows, Docker files, lockfiles |
+| Risk signals | missing evals, missing tests, placeholder docs, secret-like values |
+
+Example analysis output:
+
+```text
+Project type: AI application
+Evidence confidence: 86%
+Release readiness: 72%
+
+Detected:
+- OpenAI provider signal in app/main.py:4
+- FastAPI route POST /chat in app/main.py:18
+- Prompt template signal in prompts/system.md:1
+- CSV dataset schema in data/faq.csv:1
+- Evaluation assets found in evals/regression_cases.jsonl
+
+Risks:
+- Evaluation card is missing baseline metrics
+- Prompt-injection risk should be documented
+- Human review policy is incomplete
 ```
 
-After publishing to PyPI, users install it like this:
-
-```bash
-python -m pip install cardforge-ai
-cardforge --version
-```
-
-## Quick start in another AI project
-
-```bash
-cd ~/Downloads/AIVA
-cardforge analyze
-cardforge init --type ai-application --name "AIVA" --yes
-cardforge lint
-cardforge status
-```
-
-`init` scans the repository by default. To see the scan without writing files:
-
-```bash
-cardforge analyze --format markdown --output cardforge-analysis.md
-```
-
-To regenerate cards after the repository changes:
-
-```bash
-cardforge init --type ai-application --name "AIVA" --yes --force
-```
-
-To disable repo scanning and use generic deterministic text:
-
-```bash
-cardforge init --type ai-application --name "AIVA" --yes --no-magic
-```
+---
 
 ## Project types
 
-| Type | Purpose |
+Use the project type that best matches the repository.
+
+| Type | Use for |
 |---|---|
-| `ai-application` | AI application, assistant, RAG system, or agentic workflow |
-| `model` | Standalone model repository |
-| `dataset` | Dataset repository |
-| `evaluation-benchmark` | Evaluation benchmark or prompt/test suite |
-| `research-repo` | Research/code repository with AI artifacts |
+| `ai-application` | AI assistant, chatbot, RAG app, API service, agent workflow, AI product |
+| `model` | A standalone model, fine-tuned model, adapter, or model-serving repo |
+| `dataset` | A dataset, data-preparation repo, labeling project, or data release |
+| `evaluation-benchmark` | Benchmark suite, prompt evals, golden tests, regression cases |
+| `research-repo` | Research code, experiments, notebooks, or reproducibility package |
+
+---
 
 ## Command reference
 
 ### `cardforge analyze`
 
-Scans the repository and prints evidence.
+Scans a repository and prints detected evidence.
 
 ```bash
 cardforge analyze
+cardforge analyze --root .
 cardforge analyze --format json --output cardforge-analysis.json
 cardforge analyze --format markdown --output cardforge-analysis.md
 ```
 
-Detected evidence can include:
+Supported output formats:
 
-- README title and summary
-- Python and Node package metadata
-- dependency and import evidence with file/line references
-- AI providers and frameworks
-- model/deployment name strings
-- prompt-template, system-instruction, RAG/vector, and tool-calling signals
-- FastAPI/Flask/Express-style route surfaces
-- environment variable names without exposing secret values
-- secret-like committed values, reported with redacted snippets
-- data-like files and CSV/JSON/JSONL schema hints
-- test and evaluation paths
-- GitHub workflows, Docker/deployment files, and lockfiles
-- evidence-confidence and release-readiness scores
-- risk signals tied to the detected codebase
+```text
+text
+json
+markdown
+```
+
+---
 
 ### `cardforge init`
 
-Generates cards, config, and optionally a GitHub Actions workflow.
+Generates CardForge configuration and trust documentation.
 
 ```bash
 cardforge init --type ai-application --name "Note Assistant" --yes
-cardforge init --type dataset --name "Receipt OCR Dataset" --yes
 cardforge init --type model --name "Small Classifier" --model-name "distilbert-base" --yes
+cardforge init --type dataset --name "Receipt OCR Dataset" --dataset-source "Local annotated images" --yes
 ```
 
 Useful options:
 
 | Option | Description |
 |---|---|
-| `--magic` / `--no-magic` | Enable or disable offline repository scan drafting |
+| `--root` | Target repository root |
 | `--type` | Project type |
 | `--name` | Project name |
 | `--description` | Short project description |
 | `--license` | SPDX license identifier or license name |
-| `--model` / `--no-model` | Include or exclude model card |
-| `--dataset` / `--no-dataset` | Include or exclude dataset card |
-| `--eval` / `--no-eval` | Include or exclude evaluation card |
-| `--github-action` / `--no-github-action` | Include or exclude workflow |
-| `--yes` | Non-interactive defaults |
+| `--author` | Maintainer or author |
+| `--repository-url` | Repository URL |
+| `--model-name` | Model/provider name to place in generated cards |
+| `--dataset-source` | Dataset/source description to place in generated cards |
+| `--model` / `--no-model` | Include or exclude a model card |
+| `--dataset` / `--no-dataset` | Include or exclude a dataset card |
+| `--eval` / `--no-eval` | Include or exclude an evaluation card |
+| `--github-action` / `--no-github-action` | Include or exclude CardForge workflow |
+| `--magic` / `--no-magic` | Enable or disable repository-analysis drafting |
+| `--yes` | Use defaults for missing answers |
 | `--force` | Overwrite existing generated files |
-| `--dry-run` | Show actions without writing |
+| `--dry-run` | Show files that would be written |
+
+---
 
 ### `cardforge lint`
 
-Validates configured cards.
+Validates CardForge documentation and release-readiness requirements.
 
 ```bash
 cardforge lint
@@ -165,50 +369,74 @@ cardforge lint --fail-on-warnings
 
 Default checks include:
 
-- config shape and required project metadata
-- configured cards exist
+- valid `cardforge.toml`
+- configured card files exist
 - required Markdown headings exist
 - required sections are not empty
-- placeholder text such as `TO COMPLETE`, `TODO`, or `TBD` is absent
-- repository has a README
-- repository has a license file
-- configured GitHub workflow exists when enabled
+- placeholder text such as `TODO`, `TBD`, `FIXME`, or `TO COMPLETE` is absent
+- README exists
+- license file exists
+- GitHub workflow exists when enabled
+
+---
 
 ### `cardforge status`
+
+Shows a compact readiness summary.
 
 ```bash
 cardforge status
 cardforge status --format json
 ```
 
+---
+
 ### `cardforge suggest`
+
+Prints deterministic remediation guidance.
 
 ```bash
 cardforge suggest
 ```
 
+---
+
 ### `cardforge export`
+
+Exports lint results as Markdown or JSON.
 
 ```bash
 cardforge export --format markdown --output cardforge-report.md
 cardforge export --format json --output cardforge-report.json
 ```
 
+---
+
 ### `cardforge doctor`
+
+Checks the local CardForge runtime and repository state.
 
 ```bash
 cardforge doctor
 ```
 
+---
+
 ### `cardforge schema`
+
+Prints the JSON schema for `cardforge.toml`.
 
 ```bash
 cardforge schema
 ```
 
+---
+
 ## Configuration
 
-CardForge uses `cardforge.toml`.
+CardForge uses a `cardforge.toml` file in the target repository.
+
+Example:
 
 ```toml
 [project]
@@ -235,9 +463,23 @@ require_non_empty_sections = true
 action_enabled = true
 ```
 
+---
+
 ## CI usage in target repositories
 
-Generated projects include `.github/workflows/cardforge.yml`:
+CardForge can generate a workflow at:
+
+```text
+.github/workflows/cardforge.yml
+```
+
+That workflow installs CardForge and runs:
+
+```bash
+cardforge lint --format text
+```
+
+A typical CI workflow is:
 
 ```yaml
 name: CardForge
@@ -251,53 +493,179 @@ jobs:
   cardforge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - run: python -m pip install cardforge-ai
-      - run: cardforge lint --format text
+
+      - name: Install CardForge
+        run: python -m pip install cardforge-ai
+
+      - name: Run CardForge lint
+        run: cardforge lint --format text
 ```
+
+---
+
+## Publishing this package to PyPI
+
+This repository is already structured as a publishable Python package:
+
+```text
+src/cardforge/          Python package
+pyproject.toml          package metadata and CLI entry point
+.github/workflows/      CI and PyPI publishing workflows
+docs/                   maintainer documentation
+tests/                  unit tests
+```
+
+The package name is:
+
+```text
+cardforge-ai
+```
+
+The installed CLI command is:
+
+```text
+cardforge
+```
+
+### Trusted Publishing values
+
+If you use PyPI Trusted Publishing, configure the PyPI publisher with:
+
+| Field | Value |
+|---|---|
+| PyPI package name | `cardforge-ai` |
+| GitHub owner | your GitHub username or organization |
+| GitHub repository | your CardForge repository name |
+| Workflow filename | `publish.yml` |
+| Environment | `pypi` |
+
+### Release command
+
+After the project is pushed to GitHub and PyPI Trusted Publishing is connected:
+
+```bash
+git tag v1.3.0
+git push origin v1.3.0
+```
+
+The publish workflow will test, build, validate, and publish the package to PyPI.
+
+After release, users can install it with:
+
+```bash
+pip install cardforge-ai
+```
+
+---
 
 ## Development
 
+Install development dependencies:
+
 ```bash
 python -m pip install -e .[dev]
-python -m unittest discover -s tests -v
-cardforge analyze --root .
-cardforge lint --root .
 ```
 
-Build distributions:
+Run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Run CardForge against itself:
+
+```bash
+cardforge analyze --root .
+cardforge lint --root .
+cardforge status --root .
+```
+
+Build package distributions:
 
 ```bash
 python -m pip install --upgrade build twine
 python -m build
-twine check dist/*
+python -m twine check dist/*
 ```
 
-## Publishing to PyPI
+Install the local wheel:
 
-This repository is already structured as a Python package:
+```bash
+python -m pip install dist/cardforge_ai-1.3.0-py3-none-any.whl
+```
 
-- source package under `src/cardforge`
-- CLI entry point under `[project.scripts]`
-- package metadata in `pyproject.toml`
-- package data configured for templates
-- CI workflow for tests
-- publish workflow for Trusted Publishing
+---
 
-See `docs/PYPI_TRUSTED_PUBLISHING.md` for the GitHub Actions Trusted Publishing path and `docs/publishing.md` for package build details.
+## Security and privacy model
 
-## Security model
+CardForge is offline-first.
 
-CardForge core commands are offline. They do not send repository contents to external services. The scanner reads local text files, package metadata, and common repository paths. It intentionally records environment variable names, not secret values.
+By default, CardForge:
+
+- does not call AI providers
+- does not require API keys
+- does not upload source code
+- does not transmit repository contents
+- does not execute the target application
+- records environment variable names but avoids exposing secret values
+- redacts secret-like findings when reporting them
+
+CardForge is a static-analysis and documentation-assistance tool. It does not prove that a project is legally compliant, safe for production, free from vulnerabilities, or free from bias. Maintainer review is still required.
+
+Report security issues using the process in `SECURITY.md`.
+
+---
 
 ## Design principles
 
-- Offline first.
-- Evidence-backed over blank templates.
-- CI-friendly output.
-- No required AI API keys.
-- Maintainer review remains mandatory.
-- Static analysis assists trust documentation; it does not prove runtime safety or legal compliance.
+- **Codebase understanding first.** Markdown generation is an output, not the core product.
+- **Evidence over claims.** Findings should be tied to files, lines, and concrete repository signals.
+- **Offline by default.** No cloud service should be required for core behavior.
+- **CI-friendly.** The tool should work in local development, pull requests, and release workflows.
+- **Reviewable output.** Generated docs should be easy for maintainers to edit and audit.
+- **No hidden magic.** Analysis should be deterministic and explainable.
+
+---
+
+## Roadmap
+
+Potential future improvements:
+
+- richer AST-based Python and TypeScript analysis
+- Mermaid architecture diagrams
+- provider-specific policy checks
+- plugin system for custom organization rules
+- SBOM and dependency-risk integration
+- richer SARIF/code-scanning output
+- optional local LLM drafting through Ollama
+- optional cloud LLM drafting with explicit user consent
+- repository score history across releases
+
+---
+
+## License
+
+CardForge is licensed under the Apache License 2.0. See `LICENSE` for details.
+
+---
+
+## Maintainer note
+
+Before publishing under your own GitHub account, update these values in `pyproject.toml`:
+
+```toml
+[project.urls]
+Homepage = "https://github.com/YOUR_USERNAME/cardforge"
+Documentation = "https://github.com/YOUR_USERNAME/cardforge/tree/main/docs"
+Issues = "https://github.com/YOUR_USERNAME/cardforge/issues"
+Source = "https://github.com/YOUR_USERNAME/cardforge"
+```
+
+Also make sure the PyPI project name in `pyproject.toml` matches the PyPI package configured for Trusted Publishing.
