@@ -96,7 +96,7 @@ cardforge 1.3.0
 ### From source
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/cardforge.git
+https://github.com/rizardo-maker/Card-Forge.git
 cd cardforge
 python -m pip install .
 cardforge --version
@@ -148,13 +148,13 @@ cardforge suggest
 ## Example: using CardForge in an existing project
 
 ```bash
-cd ~/Downloads/AIVA
+cd ~/Downloads/AI-Project
 
 cardforge analyze --format markdown --output cardforge-analysis.md
 
 cardforge init \
   --type ai-application \
-  --name "AIVA" \
+  --name "AI-Project" \
   --yes
 
 cardforge lint
@@ -164,13 +164,13 @@ cardforge status
 If the generated files already exist and you want to regenerate them after code changes:
 
 ```bash
-cardforge init --type ai-application --name "AIVA" --yes --force
+cardforge init --type ai-application --name "AI-Project" --yes --force
 ```
 
 To generate generic files without repository analysis:
 
 ```bash
-cardforge init --type ai-application --name "AIVA" --yes --no-magic
+cardforge init --type ai-application --name "AI-Project" --yes --no-magic
 ```
 
 ---
@@ -440,12 +440,12 @@ Example:
 
 ```toml
 [project]
-name = "AIVA"
+name = "AI-Project"
 type = "ai-application"
 description = "An AI assistant project."
 license = "Apache-2.0"
 author = "Project Maintainer"
-repository_url = "https://github.com/example/aiva"
+repository_url = "https://github.com/example/AI-Project"
 
 [cards]
 ai_project_card = "AI_PROJECT_CARD.md"
