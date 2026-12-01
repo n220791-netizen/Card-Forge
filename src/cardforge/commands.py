@@ -18,7 +18,7 @@ from .badges import (
 from .config import load_config
 from .evidence import RepoEvidence, analyze_repository
 from .exceptions import CardForgeError
-from .formatters import format_json, format_sarif, format_text, write_output
+from .formatters import format_html, format_json, format_sarif, format_text, write_output
 from .models import ValidationResult
 from .presets import list_presets
 from .template_loader import render_template
@@ -53,7 +53,7 @@ class StatusOptions:
 class ExportOptions:
     root: Path
     config: str | None = None
-    output_format: Literal["markdown", "json"] = "markdown"
+    output_format: Literal["markdown", "json", "html"] = "markdown"
     output: str | None = None
 
 
@@ -307,11 +307,16 @@ def run_doctor(root: Path, stdout: TextIO | None = None) -> int:
 
 def run_export(options: ExportOptions) -> int:
     result = collect_issues(options.root, options.config)
-    text = format_json(result) if options.output_format == "json" else _markdown_report(result)
-    output = options.output or (
-        "cardforge-report.json" if options.output_format == "json" else "cardforge-report.md"
-    )
-    write_output(text, output)
+    if options.output_format == "json":
+        text = format_json(result)
+        default_name = "cardforge-report.json"
+    elif options.output_format == "html":
+        text = format_html(result)
+        default_name = "cardforge-report.html"
+    else:
+        text = _markdown_report(result)
+        default_name = "cardforge-report.md"
+    write_output(text, options.output or default_name)
     return 0 if result.passed else 1
 
 

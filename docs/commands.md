@@ -68,7 +68,14 @@ Prints deterministic remediation suggestions based on lint issues.
 
 ## `cardforge export`
 
-Writes a Markdown or JSON report.
+Writes a Markdown, JSON, or self-contained HTML report. The HTML report is a shareable,
+dark-themed readiness page with inline CSS and no external assets.
+
+```bash
+cardforge export --format markdown --output cardforge-report.md
+cardforge export --format json --output cardforge-report.json
+cardforge export --format html --output cardforge-report.html
+```
 
 ## `cardforge doctor`
 

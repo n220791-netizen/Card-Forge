@@ -123,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser.add_argument("--root", default=".", help="Repository root")
     export_parser.add_argument("--config", help="Path to cardforge.toml")
     export_parser.add_argument(
-        "--format", dest="output_format", choices=("markdown", "json"), default="markdown"
+        "--format", dest="output_format", choices=("markdown", "json", "html"), default="markdown"
     )
     export_parser.add_argument("--output", help="Output file path")
 

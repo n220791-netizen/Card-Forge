@@ -95,7 +95,7 @@ CardForge automates that review from real evidence.
 | **🚦 Release gate** | `cardforge lint` checks config, required headings, empty sections, placeholders, README, license, and workflow. Emits text, JSON, or SARIF. |
 | **🎛️ 12 curated presets** | `rag-app`, `agent-app`, `embedding-index`, `fine-tune`, `prompt-eval`, `model-release`, `dataset-release`, `evaluation-benchmark`, `research-repo`, `minimal`, `ci-gated`, `ai-application`. Never start from a blank canvas. |
 | **🏷️ Built-in viral loop** | `cardforge badge` renders a shields.io SVG, Markdown snippet, or JSON payload. `--status` derives it from lint. |
-| **📦 Export everywhere** | Markdown, JSON, and SARIF for code scanning; self-contained SVG for docs and social assets. |
+| **📦 Export everywhere** | Markdown, JSON, SARIF, and a self-contained HTML readiness report; SVG/Markdown/JSON badges for docs and social assets. |
 | **🔒 Offline & private** | Zero runtime dependencies. No network calls. Secrets are redacted, never printed. |
 | **🧩 Extensible** | Add a JSON preset in one file. Bundle custom presets with `--preset-dir`. |
 
