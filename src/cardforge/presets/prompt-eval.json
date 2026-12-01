@@ -1,0 +1,7 @@
+{
+  "name": "prompt-eval",
+  "description": "Prompt evaluation pack: evaluation and dataset cards for golden prompts, regressions, and refusal tests.",
+  "project_type": "evaluation-benchmark",
+  "cards": ["eval_card", "dataset_card", "limitations"],
+  "github_action": true
+}

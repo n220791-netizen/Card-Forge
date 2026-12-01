@@ -36,11 +36,11 @@ The first push runs CI only. It does not publish to PyPI.
 
 Publishing is triggered only by a version tag. The tag must match the version in `pyproject.toml`.
 
-For version `1.3.0`:
+For version `1.4.0`:
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 The workflow will:

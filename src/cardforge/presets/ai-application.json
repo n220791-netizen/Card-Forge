@@ -1,0 +1,7 @@
+{
+  "name": "ai-application",
+  "description": "Full trust pack for an AI application: project, model, evaluation, and limitations cards plus a CI gate.",
+  "project_type": "ai-application",
+  "cards": ["ai_project_card", "model_card", "eval_card", "limitations"],
+  "github_action": true
+}

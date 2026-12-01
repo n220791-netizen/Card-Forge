@@ -1,0 +1,7 @@
+{
+  "name": "embedding-index",
+  "description": "Embedding index pack: project, model, and dataset cards for vector corpora and retrieval pipelines.",
+  "project_type": "ai-application",
+  "cards": ["ai_project_card", "model_card", "dataset_card", "limitations"],
+  "github_action": true
+}

@@ -1,4 +1,4 @@
-.PHONY: test lint analyze build clean
+.PHONY: test lint analyze build clean fmt typecheck quality self-init
 
 test:
 	PYTHONPATH=src python -m unittest discover -s tests -v
@@ -8,6 +8,20 @@ lint:
 
 analyze:
 	PYTHONPATH=src python -m cardforge analyze --root .
+
+self-init:
+	PYTHONPATH=src python -m cardforge init --root . --type research-repo --name "CardForge" --description "Offline evidence-backed trust cards and release-readiness checks for AI repositories." --license "Apache-2.0" --author "CardForge Maintainers" --repository-url "https://github.com/rizardo-maker/Card-Forge" --yes --force
+
+fmt:
+	ruff format .
+
+typecheck:
+	mypy src/cardforge
+
+quality:
+	ruff check .
+	ruff format --check .
+	mypy src/cardforge
 
 build:
 	python -m pip install --upgrade build twine

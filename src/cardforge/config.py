@@ -5,7 +5,12 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-from .constants import CANONICAL_CONFIG, DEFAULT_CARD_PATHS, DEFAULT_REQUIRED_SECTIONS, PROJECT_TYPES
+from .constants import (
+    CANONICAL_CONFIG,
+    DEFAULT_CARD_PATHS,
+    DEFAULT_REQUIRED_SECTIONS,
+    PROJECT_TYPES,
+)
 from .exceptions import ConfigError
 
 
@@ -33,7 +38,9 @@ def find_config(root: Path | str = ".", explicit: str | Path | None = None) -> P
     raise ConfigError(f"No {CANONICAL_CONFIG} found in {root_path}")
 
 
-def load_config(root: Path | str = ".", explicit: str | Path | None = None) -> tuple[dict[str, Any], Path]:
+def load_config(
+    root: Path | str = ".", explicit: str | Path | None = None
+) -> tuple[dict[str, Any], Path]:
     path = find_config(root, explicit)
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -114,7 +121,12 @@ def render_config_toml(config: dict[str, Any]) -> str:
         lines.append(f"{key} = {_toml_quote(str(value))}")
     lines.append("")
     lines.append("[requirements]")
-    for key in ("require_readme", "require_license_file", "fail_on_todos", "require_non_empty_sections"):
+    for key in (
+        "require_readme",
+        "require_license_file",
+        "fail_on_todos",
+        "require_non_empty_sections",
+    ):
         lines.append(f"{key} = {_toml_bool(bool(requirements.get(key, True)))}")
     lines.append("")
     for card_key, sections in requirements.get("required_sections", {}).items():

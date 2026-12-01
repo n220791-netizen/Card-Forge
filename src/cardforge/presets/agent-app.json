@@ -1,0 +1,7 @@
+{
+  "name": "agent-app",
+  "description": "Agent pack: project, model, and evaluation cards with tool-permission and side-effect risk guidance.",
+  "project_type": "ai-application",
+  "cards": ["ai_project_card", "model_card", "eval_card", "limitations"],
+  "github_action": true
+}

@@ -104,16 +104,15 @@ def _required_sections(config: dict[str, Any], card_key: str) -> list[str]:
     if not isinstance(required_sections, dict):
         return []
     entry = required_sections.get(card_key, {})
-    if isinstance(entry, dict):
-        sections = entry.get("sections", [])
-    else:
-        sections = entry
+    sections = entry.get("sections", []) if isinstance(entry, dict) else entry
     if not isinstance(sections, list):
         return []
     return [str(section) for section in sections]
 
 
-def collect_issues(root: Path | str = ".", config_path: str | Path | None = None) -> ValidationResult:
+def collect_issues(
+    root: Path | str = ".", config_path: str | Path | None = None
+) -> ValidationResult:
     root_path = Path(root).resolve()
     issues: list[LintIssue] = []
     try:
@@ -164,7 +163,9 @@ def collect_issues(root: Path | str = ".", config_path: str | Path | None = None
             )
         )
 
-    if _config_bool(config, "require_license_file", True) and not _has_any(root_path, KNOWN_LICENSE_FILES):
+    if _config_bool(config, "require_license_file", True) and not _has_any(
+        root_path, KNOWN_LICENSE_FILES
+    ):
         issues.append(
             LintIssue(
                 rule_id="repo.license_missing",

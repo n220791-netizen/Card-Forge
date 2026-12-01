@@ -7,7 +7,7 @@ type = "research-repo"
 description = "Offline evidence-backed trust cards and release-readiness checks for AI repositories."
 license = "Apache-2.0"
 author = "CardForge Maintainers"
-repository_url = "https://github.com/cardforge/cardforge"
+repository_url = "https://github.com/rizardo-maker/Card-Forge"
 
 [cards]
 ai_project_card = "AI_PROJECT_CARD.md"

@@ -34,7 +34,7 @@ def format_json(result: ValidationResult) -> str:
 
 
 def format_sarif(result: ValidationResult) -> str:
-    rules = {}
+    rules: dict[str, dict[str, object]] = {}
     sarif_results = []
     for issue in result.issues:
         rules.setdefault(
@@ -43,7 +43,9 @@ def format_sarif(result: ValidationResult) -> str:
                 "id": issue.rule_id,
                 "name": issue.rule_id,
                 "shortDescription": {"text": issue.rule_id},
-                "defaultConfiguration": {"level": "error" if issue.severity == "error" else "warning"},
+                "defaultConfiguration": {
+                    "level": "error" if issue.severity == "error" else "warning"
+                },
             },
         )
         sarif_results.append(
@@ -69,7 +71,7 @@ def format_sarif(result: ValidationResult) -> str:
                 "tool": {
                     "driver": {
                         "name": "CardForge",
-                        "informationUri": "https://github.com/cardforge/cardforge",
+                        "informationUri": "https://github.com/rizardo-maker/Card-Forge",
                         "rules": list(rules.values()),
                     }
                 },

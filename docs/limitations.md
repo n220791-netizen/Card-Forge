@@ -5,7 +5,6 @@
 ## Known Limitations
 
 - No dedicated eval or benchmark paths detected; add release-blocking AI behavior regression tests before claiming production readiness.
-- No Docker or compose file detected; document runtime setup clearly for reproducible deployment.
 - Scanner confidence is moderate or low; maintainers should manually verify architecture, providers, data flows, and generated claims.
 
 ## Reliability Boundaries
@@ -30,16 +29,15 @@
 - Add or expand evaluation cases covering normal, boundary, adversarial, privacy, retrieval, and misuse scenarios.
 - Track model/prompt/tool/data/dependency versions together with release notes.
 - Add monitoring, trace review, incident response, and rollback procedures for production deployments.
-- Document or containerize the runtime environment for reproducible deployment.
 - Create an `evals/` or `benchmarks/` directory with repeatable AI behavior checks.
 
 ## Repository Evidence
 
-- Repository directory scanned: `cardforge`.
-- Files scanned for text evidence: 42; skipped because of limits or binary/large files: 0.
+- Repository directory scanned: `Card-Forge`.
+- Files scanned for text evidence: 63; skipped because of limits or binary/large files: 0.
 - Evidence confidence score: 40/100. Release-readiness score: 70/100.
-- Languages detected: Python, Markdown, YAML, TOML.
+- Languages detected: Python, Markdown, YAML, JSON, TOML, Dockerfile.
 - Frameworks detected: none confidently detected.
 - AI/model signals detected: none confidently detected.
 - README source: `README.md`.
-- Important configuration files: .github/workflows/cardforge.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/publish.yml, Makefile, pyproject.toml.
+- Important configuration files: .github/workflows/cardforge.yml, .github/workflows/ci.yml, .github/workflows/codeql.yml, .github/workflows/publish.yml, Dockerfile, Makefile, pyproject.toml.

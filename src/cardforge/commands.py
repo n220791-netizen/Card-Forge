@@ -8,11 +8,19 @@ from pathlib import Path
 from typing import Literal, TextIO
 
 from . import __version__
+from .badges import (
+    BADGE_COLORS,
+    DEFAULT_URL,
+    build_badge_json,
+    build_badge_markdown,
+    build_badge_svg,
+)
 from .config import load_config
 from .evidence import RepoEvidence, analyze_repository
 from .exceptions import CardForgeError
 from .formatters import format_json, format_sarif, format_text, write_output
 from .models import ValidationResult
+from .presets import list_presets
 from .template_loader import render_template
 from .validator import collect_issues
 
@@ -49,6 +57,25 @@ class ExportOptions:
     output: str | None = None
 
 
+@dataclass(frozen=True)
+class BadgeOptions:
+    label: str = "cardforge"
+    message: str = "verified"
+    color: str = "brightgreen"
+    style: str = "flat"
+    output_format: Literal["svg", "markdown", "json"] = "svg"
+    output: str | None = None
+    url: str = DEFAULT_URL
+    status: bool = False
+    root: Path = Path(".")
+
+
+@dataclass(frozen=True)
+class PresetOptions:
+    output_format: Literal["text", "json"] = "text"
+    preset_dir: str | None = None
+
+
 def _format_result(result: ValidationResult, output_format: str) -> str:
     if output_format == "json":
         return format_json(result)
@@ -67,7 +94,6 @@ def run_analyze(options: AnalyzeOptions) -> int:
         text = _text_evidence(evidence)
     write_output(text, options.output)
     return 0
-
 
 
 def _hit_ref(hit: object) -> str:
@@ -113,11 +139,15 @@ def _text_evidence(evidence: RepoEvidence) -> str:
         "",
         "Top provider evidence:",
     ]
-    lines.extend(f"  - {_hit_ref(hit)}" for hit in evidence.provider_hits[:12]) if evidence.provider_hits else lines.append("  - none detected")
+    lines.extend(
+        f"  - {_hit_ref(hit)}" for hit in evidence.provider_hits[:12]
+    ) if evidence.provider_hits else lines.append("  - none detected")
     lines.append("")
     lines.append("Top model/prompt/retrieval/tool evidence:")
     combined = evidence.model_hits + evidence.prompt_hits + evidence.rag_hits + evidence.tool_hits
-    lines.extend(f"  - {_hit_ref(hit)}" for hit in combined[:16]) if combined else lines.append("  - none detected")
+    lines.extend(f"  - {_hit_ref(hit)}" for hit in combined[:16]) if combined else lines.append(
+        "  - none detected"
+    )
     lines.append("")
     lines.append("Risk signals:")
     if evidence.risk_signals:
@@ -208,6 +238,7 @@ def _markdown_evidence(evidence: RepoEvidence) -> str:
     ]
     return "\n".join(lines)
 
+
 def run_lint(options: LintOptions) -> int:
     result = collect_issues(options.root, options.config)
     text = _format_result(result, options.output_format)
@@ -220,28 +251,30 @@ def run_lint(options: LintOptions) -> int:
     return 0
 
 
-def run_status(options: StatusOptions, stdout: TextIO = sys.stdout) -> int:
+def run_status(options: StatusOptions, stdout: TextIO | None = None) -> int:
+    out = stdout if stdout is not None else sys.stdout
     result = collect_issues(options.root, options.config)
     if options.output_format == "json":
-        stdout.write(format_json(result))
+        out.write(format_json(result))
         return 0 if result.passed else 1
 
-    stdout.write("CardForge status\n")
-    stdout.write(f"Root: {result.root}\n")
+    out.write("CardForge status\n")
+    out.write(f"Root: {result.root}\n")
     if result.config_path:
-        stdout.write(f"Config: {result.config_path}\n")
-    stdout.write(f"Result: {'ready' if result.passed else 'needs attention'}\n")
-    stdout.write(
+        out.write(f"Config: {result.config_path}\n")
+    out.write(f"Result: {'ready' if result.passed else 'needs attention'}\n")
+    out.write(
         f"Issues: {result.error_count} error(s), {result.warning_count} warning(s), {result.info_count} info\n"
     )
     if result.issues:
-        stdout.write("\nTop issues:\n")
+        out.write("\nTop issues:\n")
         for issue in result.issues[:10]:
-            stdout.write(f"  - {issue.severity}: {issue.path}: {issue.message}\n")
+            out.write(f"  - {issue.severity}: {issue.path}: {issue.message}\n")
     return 0 if result.passed else 1
 
 
-def run_doctor(root: Path, stdout: TextIO = sys.stdout) -> int:
+def run_doctor(root: Path, stdout: TextIO | None = None) -> int:
+    out = stdout if stdout is not None else sys.stdout
     checks = []
     checks.append(("python_version", sys.version_info >= (3, 11), platform.python_version()))
     try:
@@ -263,22 +296,21 @@ def run_doctor(root: Path, stdout: TextIO = sys.stdout) -> int:
         config_detail = f"no target config loaded: {exc}"
     checks.append(("config", config_ok, config_detail))
 
-    stdout.write(f"CardForge {__version__} doctor\n")
+    out.write(f"CardForge {__version__} doctor\n")
     ok = True
     for name, passed, detail in checks:
         ok = ok and passed
         status = "ok" if passed else "fail"
-        stdout.write(f"  {status:4} {name:16} {detail}\n")
+        out.write(f"  {status:4} {name:16} {detail}\n")
     return 0 if ok else 1
 
 
 def run_export(options: ExportOptions) -> int:
     result = collect_issues(options.root, options.config)
-    if options.output_format == "json":
-        text = format_json(result)
-    else:
-        text = _markdown_report(result)
-    output = options.output or ("cardforge-report.json" if options.output_format == "json" else "cardforge-report.md")
+    text = format_json(result) if options.output_format == "json" else _markdown_report(result)
+    output = options.output or (
+        "cardforge-report.json" if options.output_format == "json" else "cardforge-report.md"
+    )
     write_output(text, output)
     return 0 if result.passed else 1
 
@@ -308,6 +340,54 @@ def _markdown_report(result: ValidationResult) -> str:
             lines.append(f"| {issue.severity} | `{issue.rule_id}` | `{location}` | {msg} |")
     lines.append("")
     return "\n".join(lines)
+
+
+def run_badge(options: BadgeOptions, stdout: TextIO = sys.stdout) -> int:
+    label = options.label
+    message = options.message
+    color = options.color
+    if options.status:
+        result = collect_issues(options.root)
+        if result.passed:
+            message = "verified"
+            color = "brightgreen"
+        else:
+            message = f"{result.error_count} issues"
+            color = "red"
+    if color not in BADGE_COLORS:
+        allowed = ", ".join(sorted(BADGE_COLORS))
+        raise CardForgeError(f"Unknown badge color '{color}'. Allowed: {allowed}")
+    if options.style not in {"flat", "flat-square", "plastic"}:
+        raise CardForgeError("Badge style must be one of: flat, flat-square, plastic")
+    if options.output_format == "svg":
+        text = build_badge_svg(label=label, message=message, color=color, style=options.style)
+    elif options.output_format == "markdown":
+        text = build_badge_markdown(label=label, message=message, color=color, url=options.url)
+    else:
+        text = build_badge_json(
+            label=label, message=message, color=color, style=options.style, url=options.url
+        )
+    write_output(text, options.output)
+    return 0
+
+
+def run_presets(options: PresetOptions, stdout: TextIO | None = None) -> int:
+    out = stdout if stdout is not None else sys.stdout
+    presets = list_presets(options.preset_dir)
+    if options.output_format == "json":
+        out.write(
+            json.dumps([preset.as_dict() for preset in presets], indent=2, sort_keys=True) + "\n"
+        )
+        return 0
+    out.write("CardForge presets\n")
+    for preset in presets:
+        out.write(f"  {preset.name:22} {preset.project_type:22} {preset.description}\n")
+        out.write(
+            f"    cards: {', '.join(preset.cards)}; "
+            f"github_action={str(preset.github_action).lower()}; source={preset.source}\n"
+        )
+    out.write("\nUse: cardforge init --preset <name>\n")
+    return 0
 
 
 def run_schema(stdout: TextIO | None = None) -> int:
@@ -348,16 +428,17 @@ def run_schema(stdout: TextIO | None = None) -> int:
     return 0
 
 
-def run_suggest(root: Path, config: str | None = None, stdout: TextIO = sys.stdout) -> int:
+def run_suggest(root: Path, config: str | None = None, stdout: TextIO | None = None) -> int:
+    out = stdout if stdout is not None else sys.stdout
     result = collect_issues(root, config)
-    stdout.write("CardForge suggestions\n")
+    out.write("CardForge suggestions\n")
     if not result.issues:
-        stdout.write("No suggestions. Repository appears release-ready under current rules.\n")
+        out.write("No suggestions. Repository appears release-ready under current rules.\n")
         return 0
     for issue in result.issues:
         suggestion = _suggestion_for(issue.rule_id)
-        stdout.write(f"\n- {issue.path}: {issue.message}\n")
-        stdout.write(f"  Suggestion: {suggestion}\n")
+        out.write(f"\n- {issue.path}: {issue.message}\n")
+        out.write(f"  Suggestion: {suggestion}\n")
     return 0 if result.passed else 1
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cardforge-ai"
-version = "1.3.0"
+version = "1.4.0"
 description = "Offline evidence-backed trust cards and release-readiness checks for AI repositories."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,7 +13,19 @@ license-files = ["LICENSE"]
 authors = [
   { name = "CardForge Maintainers" }
 ]
-keywords = ["ai", "model-card", "dataset-card", "evaluation", "open-source", "governance", "cli", "responsible-ai"]
+keywords = [
+  "ai",
+  "model-card",
+  "dataset-card",
+  "evaluation",
+  "open-source",
+  "governance",
+  "cli",
+  "responsible-ai",
+  "static-analysis",
+  "release-readiness",
+  "trust",
+]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Console",
@@ -38,10 +50,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/cardforge/cardforge"
-Documentation = "https://github.com/cardforge/cardforge/tree/main/docs"
-Issues = "https://github.com/cardforge/cardforge/issues"
-Source = "https://github.com/cardforge/cardforge"
+Homepage = "https://github.com/rizardo-maker/Card-Forge"
+Documentation = "https://github.com/rizardo-maker/Card-Forge/tree/main/docs"
+Issues = "https://github.com/rizardo-maker/Card-Forge/issues"
+Source = "https://github.com/rizardo-maker/Card-Forge"
 
 [project.scripts]
 cardforge = "cardforge.cli:main"
@@ -50,7 +62,7 @@ cardforge = "cardforge.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cardforge = ["templates/*", "py.typed"]
+cardforge = ["templates/*", "presets/*.json", "py.typed"]
 
 [tool.ruff]
 line-length = 100
@@ -58,7 +70,13 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = []
+# Prose-heavy drafting strings are allowed to exceed the layout width; ruff format
+# owns code layout and the rest of the lint rules own correctness.
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

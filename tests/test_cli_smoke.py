@@ -3,8 +3,8 @@ from __future__ import annotations
 import io
 import tempfile
 import unittest
-from pathlib import Path
 from contextlib import redirect_stdout
+from pathlib import Path
 
 from cardforge.cli import main
 
@@ -33,8 +33,13 @@ class CardForgeCliSmokeTests(unittest.TestCase):
     def test_analyze_detects_ai_imports_without_api_keys(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "README.md").write_text("# Assistant\n\nA small AI assistant example for scanner testing.\n", encoding="utf-8")
-            (root / "app.py").write_text("import openai\nmodel_name = \"gpt-test\"\n", encoding="utf-8")
+            (root / "README.md").write_text(
+                "# Assistant\n\nA small AI assistant example for scanner testing.\n",
+                encoding="utf-8",
+            )
+            (root / "app.py").write_text(
+                'import openai\nmodel_name = "gpt-test"\n', encoding="utf-8"
+            )
             buffer = io.StringIO()
             with redirect_stdout(buffer):
                 code = main(["analyze", "--root", str(root)])

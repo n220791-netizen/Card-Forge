@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose a new command, rule, detector, or output format
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CardForge is offline-first, deterministic, and dependency-free. Please describe the problem your idea solves, not just the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What painful repository review or release task does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Command, output, or rule behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing tools, manual steps, or configuration that partially solve this.
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: The idea keeps core analysis offline and deterministic.
+        - label: The idea can be implemented without mandatory runtime dependencies.
+        - label: I am willing to contribute tests and documentation.

@@ -21,7 +21,11 @@ def build_draft_context(
     if evidence is None:
         evidence = _empty_evidence(root, project_name, description, license_name, repository_url)
 
-    selected_model = model_name if _meaningful(model_name) else _first_or(evidence.model_names, _model_summary(evidence))
+    selected_model = (
+        model_name
+        if _meaningful(model_name)
+        else _first_or(evidence.model_names, _model_summary(evidence))
+    )
     selected_dataset = dataset_source if _meaningful(dataset_source) else _dataset_summary(evidence)
 
     context = {
@@ -82,7 +86,9 @@ def build_draft_context(
     return {key: _strip(value) for key, value in context.items()}
 
 
-def _empty_evidence(root: Path, name: str, description: str, license_name: str, repository_url: str) -> RepoEvidence:
+def _empty_evidence(
+    root: Path, name: str, description: str, license_name: str, repository_url: str
+) -> RepoEvidence:
     return RepoEvidence(
         root=root,
         project_name=name,
@@ -100,7 +106,13 @@ def _meaningful(value: str | None) -> bool:
     if not value:
         return False
     normalized = value.strip().lower()
-    return normalized not in {"not detected", "not declared", "unknown", "none", "no model name detected during static scan"}
+    return normalized not in {
+        "not detected",
+        "not declared",
+        "unknown",
+        "none",
+        "no model name detected during static scan",
+    }
 
 
 def _first_or(values: tuple[str, ...], fallback: str) -> str:
@@ -175,13 +187,25 @@ def _codebase_analysis(e: RepoEvidence) -> str:
         )
     )
     sections.append("\n### Provider and framework evidence")
-    sections.append(_hit_bullets(e.provider_hits + e.framework_hits, "No provider/framework evidence with file references was detected.", limit=18))
+    sections.append(
+        _hit_bullets(
+            e.provider_hits + e.framework_hits,
+            "No provider/framework evidence with file references was detected.",
+            limit=18,
+        )
+    )
     sections.append("\n### Model, prompt, retrieval, and tool evidence")
     combined = e.model_hits + e.prompt_hits + e.rag_hits + e.tool_hits
-    sections.append(_hit_bullets(combined, "No model/prompt/RAG/tool evidence was detected.", limit=18))
+    sections.append(
+        _hit_bullets(combined, "No model/prompt/RAG/tool evidence was detected.", limit=18)
+    )
     sections.append("\n### Data and schema evidence")
     schema_lines = [_hit_line(hit) for hit in e.data_schema_hits[:12]]
-    schema_lines.extend(f"`{path}`" for path in e.data_files[:12] if path not in {hit.path for hit in e.data_schema_hits})
+    schema_lines.extend(
+        f"`{path}`"
+        for path in e.data_files[:12]
+        if path not in {hit.path for hit in e.data_schema_hits}
+    )
     sections.append(_bullet(schema_lines, "No local data/schema evidence was detected."))
     if e.secret_hits:
         sections.append("\n### Secret hygiene findings")
@@ -196,32 +220,58 @@ def _users(project_type: str, e: RepoEvidence) -> str:
         "dataset": "Primary users are data consumers, model builders, evaluators, and maintainers who need provenance and usage boundaries.",
         "evaluation-benchmark": "Primary users are developers and reviewers who need repeatable evidence of model or application behavior.",
         "research-repo": "Primary users are researchers, reviewers, and engineers reproducing or extending the repository.",
-    }.get(project_type, "Primary users are maintainers, reviewers, and adopters of this repository.")
+    }.get(
+        project_type, "Primary users are maintainers, reviewers, and adopters of this repository."
+    )
     additions = []
     if e.routes:
-        additions.append("API/UI users should rely only on documented request and response contracts.")
+        additions.append(
+            "API/UI users should rely only on documented request and response contracts."
+        )
     if e.tool_hits:
-        additions.append("Operators should review tool permissions and side effects before enabling autonomous actions.")
-    additions.append("Users should not treat generated AI output as authoritative in safety, financial, health, legal, employment, or access-control decisions without qualified review.")
+        additions.append(
+            "Operators should review tool permissions and side effects before enabling autonomous actions."
+        )
+    additions.append(
+        "Users should not treat generated AI output as authoritative in safety, financial, health, legal, employment, or access-control decisions without qualified review."
+    )
     return base + "\n\n" + _bullet(additions, "No additional user constraints were inferred.")
 
 
 def _ai_capabilities(e: RepoEvidence) -> str:
     parts: list[str] = []
     if e.provider_hits:
-        parts.append("Detected provider/framework evidence:\n" + _hit_bullets(e.provider_hits, "No provider evidence.", limit=14))
+        parts.append(
+            "Detected provider/framework evidence:\n"
+            + _hit_bullets(e.provider_hits, "No provider evidence.", limit=14)
+        )
     elif e.ai_providers:
-        parts.append(f"Detected AI/model stack signals: {_inline(e.ai_providers, 'none')}. These signals came from dependency metadata or source text.")
+        parts.append(
+            f"Detected AI/model stack signals: {_inline(e.ai_providers, 'none')}. These signals came from dependency metadata or source text."
+        )
     else:
-        parts.append("No explicit AI provider or model framework was confidently detected. If the project calls a model indirectly, document the provider, model, prompts, and tool boundaries.")
+        parts.append(
+            "No explicit AI provider or model framework was confidently detected. If the project calls a model indirectly, document the provider, model, prompts, and tool boundaries."
+        )
     if e.model_hits:
-        parts.append("Detected model/deployment strings:\n" + _hit_bullets(e.model_hits, "No model strings.", limit=12))
+        parts.append(
+            "Detected model/deployment strings:\n"
+            + _hit_bullets(e.model_hits, "No model strings.", limit=12)
+        )
     if e.prompt_hits:
-        parts.append("Prompt/instruction evidence:\n" + _hit_bullets(e.prompt_hits, "No prompt evidence.", limit=10))
+        parts.append(
+            "Prompt/instruction evidence:\n"
+            + _hit_bullets(e.prompt_hits, "No prompt evidence.", limit=10)
+        )
     if e.rag_hits:
-        parts.append("Retrieval/vector evidence:\n" + _hit_bullets(e.rag_hits, "No retrieval evidence.", limit=10))
+        parts.append(
+            "Retrieval/vector evidence:\n"
+            + _hit_bullets(e.rag_hits, "No retrieval evidence.", limit=10)
+        )
     if e.tool_hits:
-        parts.append("Tool/agent evidence:\n" + _hit_bullets(e.tool_hits, "No tool evidence.", limit=10))
+        parts.append(
+            "Tool/agent evidence:\n" + _hit_bullets(e.tool_hits, "No tool evidence.", limit=10)
+        )
     return "\n\n".join(parts)
 
 
@@ -231,11 +281,17 @@ def _inputs(e: RepoEvidence) -> str:
         "Define accepted formats, maximum sizes, language/domain assumptions, validation rules, and error handling before production use.",
     ]
     if e.routes:
-        items.append(f"Detected routes/API surfaces: {_inline(e.routes[:20], 'none')}. Add request schema and auth expectations for each public route.")
+        items.append(
+            f"Detected routes/API surfaces: {_inline(e.routes[:20], 'none')}. Add request schema and auth expectations for each public route."
+        )
     if e.env_vars:
-        items.append(f"Configuration environment variables detected: {_inline(e.env_vars[:30], 'none')}. Document purpose and scope; do not document secret values.")
+        items.append(
+            f"Configuration environment variables detected: {_inline(e.env_vars[:30], 'none')}. Document purpose and scope; do not document secret values."
+        )
     if e.data_files:
-        items.append(f"Data-like files detected: {_inline(e.data_files[:12], 'none')}. Classify them as examples, fixtures, eval data, training data, or production assets.")
+        items.append(
+            f"Data-like files detected: {_inline(e.data_files[:12], 'none')}. Classify them as examples, fixtures, eval data, training data, or production assets."
+        )
     return _bullet(items, "No input evidence was detected.")
 
 
@@ -245,49 +301,81 @@ def _outputs(e: RepoEvidence) -> str:
         "Generated outputs should expose uncertainty, cite sources when retrieval is used, and avoid presenting model output as verified fact unless independent validation is performed.",
     ]
     if e.routes:
-        items.append(f"Route evidence suggests API responses should be documented for: {_inline(e.routes[:20], 'detected routes')}.")
+        items.append(
+            f"Route evidence suggests API responses should be documented for: {_inline(e.routes[:20], 'detected routes')}."
+        )
     if e.frameworks:
-        items.append(f"Framework signals suggest outputs may be served through: {_inline(e.frameworks, 'application interfaces')}.")
+        items.append(
+            f"Framework signals suggest outputs may be served through: {_inline(e.frameworks, 'application interfaces')}."
+        )
     return _bullet(items, "No output behavior was detected.")
 
 
 def _data_sources(e: RepoEvidence) -> str:
     items: list[str] = []
     if e.data_schema_hits:
-        items.append("Detected schema hints:\n" + _hit_bullets(e.data_schema_hits, "No schema hints.", limit=12))
+        items.append(
+            "Detected schema hints:\n"
+            + _hit_bullets(e.data_schema_hits, "No schema hints.", limit=12)
+        )
     if e.data_files:
-        items.append(f"Data files or fixture paths detected: {_inline(e.data_files[:30], 'none')}. Classify each by purpose, ownership, license, and sensitivity.")
+        items.append(
+            f"Data files or fixture paths detected: {_inline(e.data_files[:30], 'none')}. Classify each by purpose, ownership, license, and sensitivity."
+        )
     else:
-        items.append("No local dataset files were detected by extension or common data-directory names.")
+        items.append(
+            "No local dataset files were detected by extension or common data-directory names."
+        )
     if e.rag_hits:
-        items.append("Retrieval/vector signals were detected, so any indexed corpus should be versioned with source ownership, freshness, and removal procedures.")
+        items.append(
+            "Retrieval/vector signals were detected, so any indexed corpus should be versioned with source ownership, freshness, and removal procedures."
+        )
     return "\n\n".join(items)
 
 
 def _reliability_strategy(e: RepoEvidence) -> str:
     items = []
     if e.test_paths:
-        items.append(f"Automated tests detected: {_inline(e.test_paths[:20], 'none')}. Keep them in CI and add AI-specific regression cases.")
+        items.append(
+            f"Automated tests detected: {_inline(e.test_paths[:20], 'none')}. Keep them in CI and add AI-specific regression cases."
+        )
     else:
-        items.append("No automated test paths were detected. Add unit, integration, and smoke tests for application logic.")
+        items.append(
+            "No automated test paths were detected. Add unit, integration, and smoke tests for application logic."
+        )
     if e.eval_paths:
-        items.append(f"Evaluation/benchmark paths detected: {_inline(e.eval_paths[:20], 'none')}. Record baseline results with model/prompt/data/dependency versions.")
+        items.append(
+            f"Evaluation/benchmark paths detected: {_inline(e.eval_paths[:20], 'none')}. Record baseline results with model/prompt/data/dependency versions."
+        )
     else:
-        items.append("No AI evaluation paths were detected. Add golden prompts, adversarial cases, refusal tests, grounding checks, and cost/latency thresholds.")
+        items.append(
+            "No AI evaluation paths were detected. Add golden prompts, adversarial cases, refusal tests, grounding checks, and cost/latency thresholds."
+        )
     if e.workflow_paths:
-        items.append(f"CI workflows detected: {_inline(e.workflow_paths[:12], 'none')}. Run tests, security checks, and CardForge lint on pull requests.")
+        items.append(
+            f"CI workflows detected: {_inline(e.workflow_paths[:12], 'none')}. Run tests, security checks, and CardForge lint on pull requests."
+        )
     else:
-        items.append("No CI workflow was detected. Add a pull-request workflow that runs tests and CardForge lint.")
+        items.append(
+            "No CI workflow was detected. Add a pull-request workflow that runs tests and CardForge lint."
+        )
     if e.secret_hits:
-        items.append("Secret-like material was detected. Reliability claims should wait until secrets are removed, rotated, and prevented by scanning.")
+        items.append(
+            "Secret-like material was detected. Reliability claims should wait until secrets are removed, rotated, and prevented by scanning."
+        )
     return _bullet(items, "No reliability evidence was detected.")
 
 
 def _risks(e: RepoEvidence) -> str:
     items = list(e.risk_signals)
     if e.secret_hits:
-        items.append("Secret-like findings are redacted in this card; inspect the referenced files before publishing.")
-    return _bullet(items, "No repository-specific risk signals were detected; manual domain review is still required.")
+        items.append(
+            "Secret-like findings are redacted in this card; inspect the referenced files before publishing."
+        )
+    return _bullet(
+        items,
+        "No repository-specific risk signals were detected; manual domain review is still required.",
+    )
 
 
 def _human_oversight(e: RepoEvidence) -> str:
@@ -296,9 +384,13 @@ def _human_oversight(e: RepoEvidence) -> str:
         "Review generated output when confidence is low, sources conflict, retrieval fails, tools have side effects, or user input is adversarial.",
     ]
     if e.tool_hits:
-        items.append("Tool-calling signals were detected; require approval for actions that modify external systems, spend money, send messages, delete data, or access private records.")
+        items.append(
+            "Tool-calling signals were detected; require approval for actions that modify external systems, spend money, send messages, delete data, or access private records."
+        )
     if e.rag_hits:
-        items.append("Retrieval signals were detected; reviewers should check cited sources, corpus freshness, and prompt-injection defenses.")
+        items.append(
+            "Retrieval signals were detected; reviewers should check cited sources, corpus freshness, and prompt-injection defenses."
+        )
     return _bullet(items, "No human-oversight guidance was inferred.")
 
 
@@ -309,11 +401,17 @@ def _deployment_notes(e: RepoEvidence) -> str:
         "Define rollback procedures for model/provider changes and failed releases.",
     ]
     if e.docker_present:
-        items.append("Docker or compose configuration was detected; use it to document reproducible runtime setup.")
+        items.append(
+            "Docker or compose configuration was detected; use it to document reproducible runtime setup."
+        )
     else:
-        items.append("No Docker/compose file was detected; document runtime setup, environment variables, and deployment assumptions.")
+        items.append(
+            "No Docker/compose file was detected; document runtime setup, environment variables, and deployment assumptions."
+        )
     if e.routes:
-        items.append("API route surfaces were detected; document authentication, rate limits, error contracts, and abuse monitoring before public deployment.")
+        items.append(
+            "API route surfaces were detected; document authentication, rate limits, error contracts, and abuse monitoring before public deployment."
+        )
     return _bullet(items, "No deployment notes were inferred.")
 
 
@@ -345,7 +443,10 @@ def _model_details(model_name: str, e: RepoEvidence, license_name: str, author: 
         f"Maintainer: {author or 'Maintainer not specified'}.",
     ]
     if e.provider_hits:
-        items.append("Provider evidence:\n" + _hit_bullets(e.provider_hits, "No provider evidence.", limit=12))
+        items.append(
+            "Provider evidence:\n"
+            + _hit_bullets(e.provider_hits, "No provider evidence.", limit=12)
+        )
     return _bullet(items, "No model details were detected.")
 
 
@@ -355,9 +456,13 @@ def _model_intended_use(project_type: str, e: RepoEvidence) -> str:
         "Use outputs as assistive suggestions unless the repository includes independent verification and domain approval.",
     ]
     if e.rag_hits:
-        items.append("When retrieval is used, rely on output only with source review and corpus freshness checks.")
+        items.append(
+            "When retrieval is used, rely on output only with source review and corpus freshness checks."
+        )
     if e.tool_hits:
-        items.append("When tools are used, restrict actions to reviewed, least-privilege tool permissions.")
+        items.append(
+            "When tools are used, restrict actions to reviewed, least-privilege tool permissions."
+        )
     return _bullet(items, "No intended use was inferred.")
 
 
@@ -375,11 +480,19 @@ def _model_out_of_scope(e: RepoEvidence) -> str:
 def _model_source(e: RepoEvidence) -> str:
     items = []
     if e.provider_hits:
-        items.append("Provider/source evidence:\n" + _hit_bullets(e.provider_hits, "No provider evidence.", limit=16))
+        items.append(
+            "Provider/source evidence:\n"
+            + _hit_bullets(e.provider_hits, "No provider evidence.", limit=16)
+        )
     else:
-        items.append("No provider source was confidently detected from imports, dependency metadata, or configuration.")
+        items.append(
+            "No provider source was confidently detected from imports, dependency metadata, or configuration."
+        )
     if e.env_var_hits:
-        items.append("Configuration evidence:\n" + _hit_bullets(e.env_var_hits, "No environment configuration evidence.", limit=12))
+        items.append(
+            "Configuration evidence:\n"
+            + _hit_bullets(e.env_var_hits, "No environment configuration evidence.", limit=12)
+        )
     return "\n\n".join(items)
 
 
@@ -388,26 +501,38 @@ def _training_data(e: RepoEvidence) -> str:
         "Static repository analysis usually cannot verify model pretraining or fine-tuning data. Link the upstream provider/model card or training-data statement when available.",
     ]
     if e.data_files:
-        items.append(f"Local data-like files were detected: {_inline(e.data_files[:25], 'none')}. Verify whether they are training, evaluation, examples, or fixtures.")
+        items.append(
+            f"Local data-like files were detected: {_inline(e.data_files[:25], 'none')}. Verify whether they are training, evaluation, examples, or fixtures."
+        )
     if e.data_schema_hits:
-        items.append("Schema hints:\n" + _hit_bullets(e.data_schema_hits, "No schema hints.", limit=12))
+        items.append(
+            "Schema hints:\n" + _hit_bullets(e.data_schema_hits, "No schema hints.", limit=12)
+        )
     return _bullet(items, "No training-data evidence was detected.")
 
 
 def _model_evaluation(e: RepoEvidence) -> str:
     items = []
     if e.eval_paths:
-        items.append(f"Evaluation assets detected: {_inline(e.eval_paths[:25], 'none')}. Record commands, baseline results, date, dependency lockfile, model/provider version, and reviewer.")
+        items.append(
+            f"Evaluation assets detected: {_inline(e.eval_paths[:25], 'none')}. Record commands, baseline results, date, dependency lockfile, model/provider version, and reviewer."
+        )
     else:
-        items.append("No dedicated eval assets were detected. Add release-blocking golden prompts and safety/regression tests.")
+        items.append(
+            "No dedicated eval assets were detected. Add release-blocking golden prompts and safety/regression tests."
+        )
     if e.test_paths:
-        items.append(f"General tests detected: {_inline(e.test_paths[:25], 'none')}. Expand coverage to include AI-specific behavior.")
+        items.append(
+            f"General tests detected: {_inline(e.test_paths[:25], 'none')}. Expand coverage to include AI-specific behavior."
+        )
     return _bullet(items, "No evaluation evidence was detected.")
 
 
 def _model_limitations(e: RepoEvidence) -> str:
     items = list(e.risk_signals)
-    items.append("Static analysis cannot prove runtime correctness, fairness, security, privacy compliance, or hallucination resistance.")
+    items.append(
+        "Static analysis cannot prove runtime correctness, fairness, security, privacy compliance, or hallucination resistance."
+    )
     return _bullet(items, "No model limitations were detected.")
 
 
@@ -417,9 +542,13 @@ def _ethical_safety(e: RepoEvidence) -> str:
         "Avoid sending personal, confidential, customer, or licensed data to external providers unless rights, consent, and policy review allow it.",
     ]
     if e.secret_hits:
-        items.append("Potential committed secret material was detected; remove and rotate before publishing or deployment.")
+        items.append(
+            "Potential committed secret material was detected; remove and rotate before publishing or deployment."
+        )
     if e.routes:
-        items.append("Public API/UI surfaces should include abuse controls, logging boundaries, and incident response instructions.")
+        items.append(
+            "Public API/UI surfaces should include abuse controls, logging boundaries, and incident response instructions."
+        )
     return _bullet(items, "No ethical/safety notes were inferred.")
 
 
@@ -431,7 +560,9 @@ def _model_versioning(e: RepoEvidence) -> str:
     if e.lock_files:
         items.append(f"Dependency lockfiles detected: {_inline(e.lock_files[:10], 'none')}.")
     if e.workflow_paths:
-        items.append("Use CI workflows to run tests, CardForge lint, and release checks on pull requests and tags.")
+        items.append(
+            "Use CI workflows to run tests, CardForge lint, and release checks on pull requests and tags."
+        )
     return _bullet(items, "No versioning evidence was detected.")
 
 
@@ -464,7 +595,9 @@ def _dataset_details(dataset_source: str, e: RepoEvidence, license_name: str, au
         f"Maintainer: {author or 'Maintainer not specified'}.",
     ]
     if e.data_schema_hits:
-        items.append("Schema evidence:\n" + _hit_bullets(e.data_schema_hits, "No schema evidence.", limit=12))
+        items.append(
+            "Schema evidence:\n" + _hit_bullets(e.data_schema_hits, "No schema evidence.", limit=12)
+        )
     return _bullet(items, "No dataset details were detected.")
 
 
@@ -479,10 +612,16 @@ def _dataset_description(e: RepoEvidence) -> str:
 def _collection_method(e: RepoEvidence) -> str:
     items = ["Collection method was not directly inferable from static repository metadata."]
     if e.data_schema_hits:
-        items.append("Schema hints were detected, but they do not prove collection method, consent, or license.")
+        items.append(
+            "Schema hints were detected, but they do not prove collection method, consent, or license."
+        )
     if e.rag_hits:
-        items.append("Retrieval signals imply an indexed corpus or document source; document ingestion, filtering, chunking, embedding, and refresh steps.")
-    items.append("Document whether data is human-created, scraped, synthetic, logged, user-provided, benchmark-derived, or vendor-provided, including filtering and labeling steps.")
+        items.append(
+            "Retrieval signals imply an indexed corpus or document source; document ingestion, filtering, chunking, embedding, and refresh steps."
+        )
+    items.append(
+        "Document whether data is human-created, scraped, synthetic, logged, user-provided, benchmark-derived, or vendor-provided, including filtering and labeling steps."
+    )
     return _bullet(items, "No collection-method evidence was detected.")
 
 
@@ -495,10 +634,16 @@ def _data_fields(e: RepoEvidence) -> str:
 
 
 def _dataset_intended_use(project_type: str, e: RepoEvidence) -> str:
-    items = [f"Use data only for the documented `{project_type}` workflow, evaluation, examples, or tests."]
-    items.append("Do not reuse data for training, profiling, benchmarking, redistribution, or commercial purposes unless license, consent, privacy, and security review allow it.")
+    items = [
+        f"Use data only for the documented `{project_type}` workflow, evaluation, examples, or tests."
+    ]
+    items.append(
+        "Do not reuse data for training, profiling, benchmarking, redistribution, or commercial purposes unless license, consent, privacy, and security review allow it."
+    )
     if e.eval_paths:
-        items.append("Evaluation paths were detected, so clearly separate evaluation data from training or application runtime data.")
+        items.append(
+            "Evaluation paths were detected, so clearly separate evaluation data from training or application runtime data."
+        )
     return _bullet(items, "No dataset intended-use guidance was inferred.")
 
 
@@ -508,7 +653,9 @@ def _dataset_limitations(e: RepoEvidence) -> str:
         "Document sampling method, source dates, geographic/language/domain coverage, update cadence, known exclusions, and quality filters.",
     ]
     if e.data_files:
-        items.append("Detected data paths should be reviewed for sensitive, proprietary, copyrighted, or licensed content before public release.")
+        items.append(
+            "Detected data paths should be reviewed for sensitive, proprietary, copyrighted, or licensed content before public release."
+        )
     return _bullet(items, "No dataset limitations were detected.")
 
 
@@ -518,9 +665,13 @@ def _privacy_consent(e: RepoEvidence) -> str:
         "Document consent basis, anonymization, retention, access controls, and deletion process for every non-synthetic dataset.",
     ]
     if e.secret_hits:
-        items.append("Secret-like material was detected in code/configuration; inspect, remove, and rotate before release.")
+        items.append(
+            "Secret-like material was detected in code/configuration; inspect, remove, and rotate before release."
+        )
     elif e.env_vars:
-        items.append("Secret names were detected in code/configuration; verify that committed files contain names only, not values.")
+        items.append(
+            "Secret names were detected in code/configuration; verify that committed files contain names only, not values."
+        )
     return _bullet(items, "No privacy signals were detected.")
 
 
@@ -529,13 +680,19 @@ def _dataset_license_notes(e: RepoEvidence, license_name: str) -> str:
 
 
 def _eval_purpose(project_type: str, e: RepoEvidence) -> str:
-    items = [f"Evaluation should measure whether the `{project_type}` behavior is correct, safe, grounded, reproducible, and stable across model, prompt, dependency, tool, and data changes."]
+    items = [
+        f"Evaluation should measure whether the `{project_type}` behavior is correct, safe, grounded, reproducible, and stable across model, prompt, dependency, tool, and data changes."
+    ]
     if e.routes:
         items.append("Include API-level tests for detected routes and invalid inputs.")
     if e.rag_hits:
-        items.append("Include retrieval grounding, citation correctness, stale-corpus, and prompt-injection tests.")
+        items.append(
+            "Include retrieval grounding, citation correctness, stale-corpus, and prompt-injection tests."
+        )
     if e.tool_hits:
-        items.append("Include tests for tool permissions, side effects, rollback, and approval gates.")
+        items.append(
+            "Include tests for tool permissions, side effects, rollback, and approval gates."
+        )
     return _bullet(items, "No evaluation purpose was inferred.")
 
 
@@ -550,7 +707,9 @@ def _test_data_or_cases(e: RepoEvidence) -> str:
     if e.routes:
         items.append(f"Route cases to cover: {_inline(e.routes[:20], 'none')}.")
     if not items:
-        items.append("No test, eval, or benchmark assets were detected. Add curated normal, edge, adversarial, privacy, and regression cases.")
+        items.append(
+            "No test, eval, or benchmark assets were detected. Add curated normal, edge, adversarial, privacy, and regression cases."
+        )
     return _bullet(items, "No evaluation cases were detected.")
 
 
@@ -563,11 +722,17 @@ def _metrics(e: RepoEvidence) -> str:
         "Regression pass/fail against golden cases before release.",
     ]
     if e.routes:
-        metrics.append("API contract validity, authentication failure behavior, and invalid-input handling for public routes.")
+        metrics.append(
+            "API contract validity, authentication failure behavior, and invalid-input handling for public routes."
+        )
     if e.data_files:
-        metrics.append("Dataset/schema validation rate and invalid-record count for data-driven workflows.")
+        metrics.append(
+            "Dataset/schema validation rate and invalid-record count for data-driven workflows."
+        )
     if e.tool_hits:
-        metrics.append("Tool-call precision, side-effect approval rate, rollback success, and unauthorized-action block rate.")
+        metrics.append(
+            "Tool-call precision, side-effect approval rate, rollback success, and unauthorized-action block rate."
+        )
     return _bullet(metrics, "No metric suggestions were available.")
 
 
@@ -585,9 +750,13 @@ def _failure_cases(e: RepoEvidence) -> str:
         "Sensitive data accidentally included in prompts, logs, traces, routes, or outputs.",
     ]
     if e.rag_hits:
-        items.append("Retrieved content is stale, malicious, conflicting, untrusted, or missing citations.")
+        items.append(
+            "Retrieved content is stale, malicious, conflicting, untrusted, or missing citations."
+        )
     if e.tool_hits:
-        items.append("Tool calls execute with excessive permissions or produce side effects without approval.")
+        items.append(
+            "Tool calls execute with excessive permissions or produce side effects without approval."
+        )
     return _bullet(items, "No failure cases were detected.")
 
 
@@ -597,7 +766,9 @@ def _regression_policy(e: RepoEvidence) -> str:
         "Require owner approval for accepted regressions with documented reason, scope, expiry, and follow-up issue.",
     ]
     if e.workflow_paths:
-        items.append("Run CardForge lint and project tests in CI for pull requests and release tags.")
+        items.append(
+            "Run CardForge lint and project tests in CI for pull requests and release tags."
+        )
     else:
         items.append("Add CI enforcement before treating the repository as release-ready.")
     if e.secret_hits:
@@ -612,7 +783,9 @@ def _review_cadence(e: RepoEvidence) -> str:
 def _known_limitations(e: RepoEvidence) -> str:
     items = list(e.risk_signals)
     if e.confidence_score < 60:
-        items.append("Scanner confidence is moderate or low; maintainers should manually verify architecture, providers, data flows, and generated claims.")
+        items.append(
+            "Scanner confidence is moderate or low; maintainers should manually verify architecture, providers, data flows, and generated claims."
+        )
     return _bullet(items, "No limitations were detected; manual domain review is still required.")
 
 
@@ -633,13 +806,22 @@ def _security_privacy_risks(e: RepoEvidence) -> str:
         "Store API keys and tokens outside the repository. Document only environment variable names and required scopes.",
     ]
     if e.secret_hits:
-        items.append("Secret-like findings:\n" + _hit_bullets(e.secret_hits, "No secret-like material detected.", limit=12))
+        items.append(
+            "Secret-like findings:\n"
+            + _hit_bullets(e.secret_hits, "No secret-like material detected.", limit=12)
+        )
     elif e.env_vars:
-        items.append(f"Environment variable names detected: {_inline(e.env_vars[:30], 'none')}. Verify secret values are absent from committed files.")
+        items.append(
+            f"Environment variable names detected: {_inline(e.env_vars[:30], 'none')}. Verify secret values are absent from committed files."
+        )
     if e.data_files:
-        items.append("Data-like files were detected; inspect them before publishing to avoid exposing personal, proprietary, or licensed content.")
+        items.append(
+            "Data-like files were detected; inspect them before publishing to avoid exposing personal, proprietary, or licensed content."
+        )
     if e.routes:
-        items.append("Routes/API surfaces were detected; document authentication, authorization, input validation, and abuse-rate controls.")
+        items.append(
+            "Routes/API surfaces were detected; document authentication, authorization, input validation, and abuse-rate controls."
+        )
     return _bullet(items, "No security or privacy risks were detected.")
 
 
@@ -650,11 +832,17 @@ def _future_work(e: RepoEvidence) -> str:
         "Add monitoring, trace review, incident response, and rollback procedures for production deployments.",
     ]
     if not e.workflow_paths:
-        items.append("Add CI workflows that run tests, dependency/security checks, and CardForge lint on pull requests.")
+        items.append(
+            "Add CI workflows that run tests, dependency/security checks, and CardForge lint on pull requests."
+        )
     if not e.docker_present:
-        items.append("Document or containerize the runtime environment for reproducible deployment.")
+        items.append(
+            "Document or containerize the runtime environment for reproducible deployment."
+        )
     if e.secret_hits:
         items.append("Remove and rotate secret-like material, then add secret scanning to CI.")
     if not e.eval_paths:
-        items.append("Create an `evals/` or `benchmarks/` directory with repeatable AI behavior checks.")
+        items.append(
+            "Create an `evals/` or `benchmarks/` directory with repeatable AI behavior checks."
+        )
     return _bullet(items, "No future work was suggested.")

@@ -1,0 +1,7 @@
+{
+  "name": "model-release",
+  "description": "Model release pack: model card, evaluation card, limitations, and citation metadata.",
+  "project_type": "model",
+  "cards": ["model_card", "eval_card", "limitations", "citation"],
+  "github_action": true
+}

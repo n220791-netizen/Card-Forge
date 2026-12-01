@@ -1,0 +1,7 @@
+{
+  "name": "evaluation-benchmark",
+  "description": "Benchmark pack: evaluation card, dataset card, and limitations for repeatable AI behavior tests.",
+  "project_type": "evaluation-benchmark",
+  "cards": ["eval_card", "dataset_card", "limitations"],
+  "github_action": true
+}

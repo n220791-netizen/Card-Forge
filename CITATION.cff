@@ -4,6 +4,6 @@ message: "If you use this software, please cite it using the metadata from this 
 type: software
 authors:
   - name: "CardForge Maintainers"
-repository-code: "https://github.com/cardforge/cardforge"
+repository-code: "https://github.com/rizardo-maker/Card-Forge"
 license: "Apache-2.0"
 abstract: "Offline evidence-backed trust cards and release-readiness checks for AI repositories."

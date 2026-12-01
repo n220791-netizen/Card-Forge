@@ -1,0 +1,7 @@
+{
+  "name": "research-repo",
+  "description": "Research pack: project card, citation metadata, and limitations for reproducible AI research code.",
+  "project_type": "research-repo",
+  "cards": ["ai_project_card", "citation", "limitations"],
+  "github_action": true
+}

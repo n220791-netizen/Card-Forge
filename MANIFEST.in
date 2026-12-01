@@ -1,6 +1,7 @@
 include README.md LICENSE SECURITY.md CONTRIBUTING.md CHANGELOG.md CODE_OF_CONDUCT.md action.yml Makefile .gitignore
 include AI_PROJECT_CARD.md BUILD_REPORT.md CITATION.cff cardforge.toml
 recursive-include src/cardforge/templates *
+recursive-include src/cardforge/presets *.json
 recursive-include docs *
 recursive-include examples *
 recursive-include tests *.py

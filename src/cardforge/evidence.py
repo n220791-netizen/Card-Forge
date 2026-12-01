@@ -83,7 +83,17 @@ SOURCE_EXTENSIONS = {
     ".swift",
 }
 
-DATA_EXTENSIONS = {".csv", ".tsv", ".jsonl", ".parquet", ".arrow", ".feather", ".sqlite", ".db", ".ndjson"}
+DATA_EXTENSIONS = {
+    ".csv",
+    ".tsv",
+    ".jsonl",
+    ".parquet",
+    ".arrow",
+    ".feather",
+    ".sqlite",
+    ".db",
+    ".ndjson",
+}
 DOC_EXTENSIONS = {".md", ".mdx", ".rst", ".txt", ".ipynb"}
 CONFIG_NAMES = {
     "pyproject.toml",
@@ -103,15 +113,42 @@ CONFIG_NAMES = {
     ".env.template",
     "Makefile",
 }
-LOCK_NAMES = {"poetry.lock", "uv.lock", "pdm.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"}
+LOCK_NAMES = {
+    "poetry.lock",
+    "uv.lock",
+    "pdm.lock",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+}
 
 AI_DEPENDENCY_MARKERS: dict[str, tuple[str, ...]] = {
     "OpenAI": ("openai", "@openai/openai"),
-    "Azure OpenAI / Azure AI": ("azure-ai", "azure-identity", "azure-openai", "azure.ai", "azure.identity", "@azure/openai", "@azure/identity"),
+    "Azure OpenAI / Azure AI": (
+        "azure-ai",
+        "azure-identity",
+        "azure-openai",
+        "azure.ai",
+        "azure.identity",
+        "@azure/openai",
+        "@azure/identity",
+    ),
     "Anthropic": ("anthropic", "@anthropic-ai/sdk"),
-    "Google Gemini / Vertex AI": ("google-generativeai", "google-genai", "vertexai", "google-cloud-aiplatform", "@google/generative-ai"),
+    "Google Gemini / Vertex AI": (
+        "google-generativeai",
+        "google-genai",
+        "vertexai",
+        "google-cloud-aiplatform",
+        "@google/generative-ai",
+    ),
     "Ollama": ("ollama",),
-    "Hugging Face": ("transformers", "sentence-transformers", "datasets", "huggingface-hub", "@huggingface"),
+    "Hugging Face": (
+        "transformers",
+        "sentence-transformers",
+        "datasets",
+        "huggingface-hub",
+        "@huggingface",
+    ),
     "LangChain": ("langchain", "@langchain"),
     "LlamaIndex": ("llama-index", "llama_index"),
     "Semantic Kernel": ("semantic-kernel", "semantic_kernel"),
@@ -140,9 +177,21 @@ FRAMEWORK_MARKERS: dict[str, tuple[str, ...]] = {
 
 PROVIDER_IMPORTS: dict[str, tuple[str, ...]] = {
     "OpenAI": ("openai",),
-    "Azure OpenAI / Azure AI": ("azure.ai", "azure.identity", "azure.openai", "@azure/openai", "@azure/identity"),
+    "Azure OpenAI / Azure AI": (
+        "azure.ai",
+        "azure.identity",
+        "azure.openai",
+        "@azure/openai",
+        "@azure/identity",
+    ),
     "Anthropic": ("anthropic", "@anthropic-ai/sdk"),
-    "Google Gemini / Vertex AI": ("google.generativeai", "google.genai", "vertexai", "google.cloud.aiplatform", "@google/generative-ai"),
+    "Google Gemini / Vertex AI": (
+        "google.generativeai",
+        "google.genai",
+        "vertexai",
+        "google.cloud.aiplatform",
+        "@google/generative-ai",
+    ),
     "Ollama": ("ollama",),
     "Hugging Face": ("transformers", "sentence_transformers", "datasets", "huggingface_hub"),
     "LangChain": ("langchain", "@langchain"),
@@ -174,18 +223,34 @@ FRAMEWORK_IMPORTS: dict[str, tuple[str, ...]] = {
 MODEL_NAME_RE = re.compile(
     r"(?i)(?:\bmodel(?:_name|name)?\b|\bmodelName\b|\bdeployment(?:_name)?\b|\bengine\b|\bazure_deployment\b|\bOPENAI_MODEL\b|\bLLM_MODEL\b)\s*[:=]\s*[\"']([^\"']{2,120})[\"']"
 )
-JSON_MODEL_RE = re.compile(r"(?i)[\"'](?:model|model_name|modelName|deployment|engine)[\"']\s*:\s*[\"']([^\"']{2,120})[\"']")
-YAML_MODEL_RE = re.compile(r"(?i)^\s*(?:model|model_name|deployment|engine)\s*:\s*([A-Za-z0-9_.:/@-]{2,120})\s*$")
-PY_ENV_RE = re.compile(r"(?:os\.getenv|os\.environ\.get|os\.environ\[)\s*\(?\s*[\"']([A-Z0-9_]{3,100})[\"']")
+JSON_MODEL_RE = re.compile(
+    r"(?i)[\"'](?:model|model_name|modelName|deployment|engine)[\"']\s*:\s*[\"']([^\"']{2,120})[\"']"
+)
+YAML_MODEL_RE = re.compile(
+    r"(?i)^\s*(?:model|model_name|deployment|engine)\s*:\s*([A-Za-z0-9_.:/@-]{2,120})\s*$"
+)
+PY_ENV_RE = re.compile(
+    r"(?:os\.getenv|os\.environ\.get|os\.environ\[)\s*\(?\s*[\"']([A-Z0-9_]{3,100})[\"']"
+)
 JS_ENV_RE = re.compile(r"process\.env(?:\.([A-Z0-9_]{3,100})|\[[\"']([A-Z0-9_]{3,100})[\"']\])")
 DENO_ENV_RE = re.compile(r"Deno\.env\.get\([\"']([A-Z0-9_]{3,100})[\"']\)")
 VITE_ENV_RE = re.compile(r"import\.meta\.env\.([A-Z0-9_]{3,100})")
 DOTENV_RE = re.compile(r"^\s*([A-Z][A-Z0-9_]{2,100})\s*=\s*(.*)$")
-PY_IMPORT_RE = re.compile(r"^\s*(?:from\s+([a-zA-Z_][\w.]*)\s+import|import\s+([a-zA-Z_][\w.]*))", re.MULTILINE)
+PY_IMPORT_RE = re.compile(
+    r"^\s*(?:from\s+([a-zA-Z_][\w.]*)\s+import|import\s+([a-zA-Z_][\w.]*))", re.MULTILINE
+)
 JS_IMPORT_RE = re.compile(r"(?:from\s+[\"']|require\(|import\s*\(\s*[\"'])([^\"')]+)")
-PY_ROUTE_RE = re.compile(r"^\s*@(?:app|router|api|blueprint)\.(get|post|put|patch|delete|websocket|route)\(\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
-JS_ROUTE_RE = re.compile(r"\b(?:app|router|server)\.(get|post|put|patch|delete|use)\(\s*[\"']([^\"']+)[\"']", re.IGNORECASE)
-FETCH_RE = re.compile(r"\b(?:fetch|axios\.(?:get|post|put|patch|delete)|requests\.(?:get|post|put|patch|delete))\(\s*[\"'](https?://[^\"']+|/[^\"']*)[\"']")
+PY_ROUTE_RE = re.compile(
+    r"^\s*@(?:app|router|api|blueprint)\.(get|post|put|patch|delete|websocket|route)\(\s*[\"']([^\"']+)[\"']",
+    re.IGNORECASE,
+)
+JS_ROUTE_RE = re.compile(
+    r"\b(?:app|router|server)\.(get|post|put|patch|delete|use)\(\s*[\"']([^\"']+)[\"']",
+    re.IGNORECASE,
+)
+FETCH_RE = re.compile(
+    r"\b(?:fetch|axios\.(?:get|post|put|patch|delete)|requests\.(?:get|post|put|patch|delete))\(\s*[\"'](https?://[^\"']+|/[^\"']*)[\"']"
+)
 SECRET_ASSIGN_RE = re.compile(
     r"(?i)\b([A-Z0-9_]*(?:API[_-]?KEY|TOKEN|SECRET|PASSWORD|PRIVATE[_-]?KEY)[A-Z0-9_]*)\b\s*[:=]\s*[\"']([^\"']{8,})[\"']"
 )
@@ -364,7 +429,9 @@ class RepoEvidence:
         }
 
 
-def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_bytes: int = 512_000) -> RepoEvidence:
+def analyze_repository(
+    root: Path | str = ".", *, max_files: int = 5000, max_bytes: int = 512_000
+) -> RepoEvidence:
     root_path = Path(root).resolve()
     project_name = _name_from_path(root_path)
     description = "Repository purpose was inferred from metadata and static code evidence; verify before release."
@@ -406,11 +473,17 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
     pyproject_present = (root_path / "pyproject.toml").exists()
     package_json_present = (root_path / "package.json").exists()
     requirements_present = (root_path / "requirements.txt").exists()
-    docker_present = any((root_path / name).exists() for name in ("Dockerfile", "docker-compose.yml", "compose.yml"))
+    docker_present = any(
+        (root_path / name).exists() for name in ("Dockerfile", "docker-compose.yml", "compose.yml")
+    )
 
     pyproject_data = _read_pyproject(root_path / "pyproject.toml")
     if pyproject_data:
-        project = pyproject_data.get("project", {}) if isinstance(pyproject_data.get("project"), dict) else {}
+        project = (
+            pyproject_data.get("project", {})
+            if isinstance(pyproject_data.get("project"), dict)
+            else {}
+        )
         if isinstance(project.get("name"), str):
             project_name = str(project["name"])
         if isinstance(project.get("description"), str) and project.get("description"):
@@ -426,13 +499,17 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
         deps = project.get("dependencies")
         if isinstance(deps, list):
             for dep in deps:
-                _record_dependency(str(dep), "pyproject.toml", dependencies, provider_hits, framework_hits)
+                _record_dependency(
+                    str(dep), "pyproject.toml", dependencies, provider_hits, framework_hits
+                )
         optional = project.get("optional-dependencies")
         if isinstance(optional, dict):
             for dep_list in optional.values():
                 if isinstance(dep_list, list):
                     for dep in dep_list:
-                        _record_dependency(str(dep), "pyproject.toml", dependencies, provider_hits, framework_hits)
+                        _record_dependency(
+                            str(dep), "pyproject.toml", dependencies, provider_hits, framework_hits
+                        )
         scripts = project.get("scripts")
         if isinstance(scripts, dict):
             for script_name, script_target in scripts.items():
@@ -451,11 +528,18 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
             repository_url = str(repo["url"]).replace("git+", "")
         elif isinstance(repo, str):
             repository_url = repo
-        for section in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
+        for section in (
+            "dependencies",
+            "devDependencies",
+            "peerDependencies",
+            "optionalDependencies",
+        ):
             values = package_data.get(section)
             if isinstance(values, dict):
                 for name in values:
-                    _record_dependency(str(name), "package.json", dependencies, provider_hits, framework_hits)
+                    _record_dependency(
+                        str(name), "package.json", dependencies, provider_hits, framework_hits
+                    )
         scripts = package_data.get("scripts")
         if isinstance(scripts, dict):
             for script_name, script_value in scripts.items():
@@ -463,7 +547,9 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
 
     if requirements_present:
         for dep, line in _read_requirements_with_lines(root_path / "requirements.txt"):
-            _record_dependency(dep, "requirements.txt", dependencies, provider_hits, framework_hits, line=line)
+            _record_dependency(
+                dep, "requirements.txt", dependencies, provider_hits, framework_hits, line=line
+            )
 
     scanned_files = 0
     skipped_files = 0
@@ -481,7 +567,9 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
             docker_present = True
         if _looks_like_entrypoint(rel):
             _append_limited(entrypoints, rel, 120)
-        if ext in DATA_EXTENSIONS or _is_under(rel, ("data", "dataset", "datasets", "samples", "fixtures")):
+        if ext in DATA_EXTENSIONS or _is_under(
+            rel, ("data", "dataset", "datasets", "samples", "fixtures")
+        ):
             _append_limited(data_files, rel, 120)
             hit = _infer_data_schema(path, root_path)
             if hit:
@@ -535,7 +623,9 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
             for hit in scan[store_name]:
                 store.add(hit)
 
-    _classify_dependency_markers(dependencies, frameworks, ai_providers, provider_hits, framework_hits)
+    _classify_dependency_markers(
+        dependencies, frameworks, ai_providers, provider_hits, framework_hits
+    )
     routes = tuple(_unique_preserve_order(hit.name for hit in route_hits.items()))[:80]
     risks = _risk_signals(
         ai_providers=ai_providers,
@@ -552,13 +642,19 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
         workflow_paths=workflow_paths,
         license_name=license_name,
     )
-    maintenance = _maintenance_signals(root_path, test_paths, workflow_paths, docker_present, lock_files)
+    maintenance = _maintenance_signals(
+        root_path, test_paths, workflow_paths, docker_present, lock_files
+    )
     if not ai_providers:
-        notes.append("No AI provider or model framework was confidently detected from dependency declarations, imports, or source text.")
+        notes.append(
+            "No AI provider or model framework was confidently detected from dependency declarations, imports, or source text."
+        )
     if not eval_paths:
         notes.append("No dedicated evaluation directory or benchmark files were detected.")
     if secret_hits.items():
-        notes.append("Potential secret material was detected. CardForge redacts values; manually rotate and remove any real secrets before publishing.")
+        notes.append(
+            "Potential secret material was detected. CardForge redacts values; manually rotate and remove any real secrets before publishing."
+        )
 
     provider_tuple = tuple(_dedupe_hits(provider_hits.items()))[:120]
     framework_tuple = tuple(_dedupe_hits(framework_hits.items()))[:120]
@@ -591,7 +687,9 @@ def analyze_repository(root: Path | str = ".", *, max_files: int = 5000, max_byt
         pyproject_present=pyproject_present,
         package_json_present=package_json_present,
         requirements_present=requirements_present,
-        python_package=pyproject_present or any(root_path.glob("*.py")) or (root_path / "src").exists(),
+        python_package=pyproject_present
+        or any(root_path.glob("*.py"))
+        or (root_path / "src").exists(),
         node_package=package_json_present,
         languages=tuple(name for name, _ in language_counter.most_common(10)),
         frameworks=tuple(sorted(frameworks)),
@@ -705,7 +803,9 @@ def _read_requirements_with_lines(path: Path) -> list[tuple[str, int]]:
     deps: list[tuple[str, int]] = []
     if not path.exists():
         return deps
-    for line_number, raw in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
+    for line_number, raw in enumerate(
+        path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1
+    ):
         line = raw.strip()
         if not line or line.startswith("#") or line.startswith("-"):
             continue
@@ -762,7 +862,11 @@ def _matches_any_marker(value: str, markers: tuple[str, ...]) -> bool:
     normalized = value.lower().replace("_", "-")
     for marker in markers:
         mark = marker.lower().replace("_", "-")
-        if normalized == mark or normalized.startswith(mark + "-") or normalized.startswith(mark + "."):
+        if (
+            normalized == mark
+            or normalized.startswith(mark + "-")
+            or normalized.startswith(mark + ".")
+        ):
             return True
         if mark.startswith("@") and normalized.startswith(mark):
             return True
@@ -785,8 +889,18 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
     ext = path.suffix.lower()
     is_source = ext in SOURCE_EXTENSIONS or path.name in {"Dockerfile", "Makefile"}
     is_runtime_source = is_source and not _looks_like_test(rel)
-    is_config = path.name in CONFIG_NAMES or ext in {".toml", ".yaml", ".yml", ".json", ".env", ".sample", ".example"}
-    is_prompt_asset = any(token in path.name.lower() for token in ("prompt", "system_message", "instructions"))
+    is_config = path.name in CONFIG_NAMES or ext in {
+        ".toml",
+        ".yaml",
+        ".yml",
+        ".json",
+        ".env",
+        ".sample",
+        ".example",
+    }
+    is_prompt_asset = any(
+        token in path.name.lower() for token in ("prompt", "system_message", "instructions")
+    )
 
     if is_runtime_source and ext == ".py":
         for match in PY_IMPORT_RE.finditer(text):
@@ -794,16 +908,20 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
             if module:
                 dep = module.split(".")[0].replace("_", "-").lower()
                 dependencies.add(dep)
-                line = _line_for_offset(text, match.start())
-                _classify_import(module, rel, line, provider_hits, framework_hits)
+                line_number = _line_for_offset(text, match.start())
+                _classify_import(module, rel, line_number, provider_hits, framework_hits)
     if is_runtime_source and ext in {".js", ".jsx", ".ts", ".tsx"}:
         for match in JS_IMPORT_RE.finditer(text):
             module = match.group(1).strip()
             if module and not module.startswith((".", "/")):
-                dep = module.split("/")[0].lower() if not module.startswith("@") else "/".join(module.split("/")[:2]).lower()
+                dep = (
+                    module.split("/")[0].lower()
+                    if not module.startswith("@")
+                    else "/".join(module.split("/")[:2]).lower()
+                )
                 dependencies.add(dep)
-                line = _line_for_offset(text, match.start())
-                _classify_import(module, rel, line, provider_hits, framework_hits)
+                line_number = _line_for_offset(text, match.start())
+                _classify_import(module, rel, line_number, provider_hits, framework_hits)
 
     if is_prompt_asset:
         prompt_hits.add(
@@ -852,9 +970,9 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
                             snippet=_redact_line(stripped),
                         )
                     )
-            match = YAML_MODEL_RE.match(line)
-            if match:
-                value = _clean_model_name(match.group(1))
+            yaml_match = YAML_MODEL_RE.match(line)
+            if yaml_match:
+                value = _clean_model_name(yaml_match.group(1))
                 if value:
                     model_hits.add(
                         EvidenceHit(
@@ -882,9 +1000,9 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
                 _provider_from_env(env_name, rel, line_number, provider_hits)
 
         if path.name.startswith(".env"):
-            match = DOTENV_RE.match(line)
-            if match:
-                env_name = match.group(1)
+            dotenv_match = DOTENV_RE.match(line)
+            if dotenv_match:
+                env_name = dotenv_match.group(1)
                 env_var_hits.add(
                     EvidenceHit(
                         kind="env_var",
@@ -897,7 +1015,7 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
                     )
                 )
                 _provider_from_env(env_name, rel, line_number, provider_hits)
-                value = match.group(2).strip().strip('"\'')
+                value = dotenv_match.group(2).strip().strip("\"'")
                 if _looks_like_secret_value(value):
                     secret_hits.add(
                         EvidenceHit(
@@ -940,7 +1058,9 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
                     )
                 )
 
-        if (is_runtime_source or is_prompt_asset) and any(pattern in lowered for pattern in PROMPT_PATTERNS):
+        if (is_runtime_source or is_prompt_asset) and any(
+            pattern in lowered for pattern in PROMPT_PATTERNS
+        ):
             prompt_hits.add(
                 EvidenceHit(
                     kind="prompt",
@@ -988,7 +1108,9 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
                 )
             )
 
-        route_match = (PY_ROUTE_RE.search(line) or JS_ROUTE_RE.search(line)) if is_runtime_source else None
+        route_match = (
+            (PY_ROUTE_RE.search(line) or JS_ROUTE_RE.search(line)) if is_runtime_source else None
+        )
         if route_match:
             method = route_match.group(1).upper()
             route = route_match.group(2)
@@ -1055,6 +1177,7 @@ def _scan_text_file(path: Path, root: Path, text: str) -> dict[str, Any]:
         "secret_hits": secret_hits.items(),
     }
 
+
 def _is_cardforge_rule_file(rel: str, text: str) -> bool:
     self_describing_files = {"src/cardforge/drafting.py", "src/cardforge/constants.py"}
     return rel in self_describing_files or (
@@ -1068,12 +1191,18 @@ def _is_cardforge_rule_file(rel: str, text: str) -> bool:
     )
 
 
-def _classify_import(module: str, rel: str, line: int, provider_hits: _HitStore, framework_hits: _HitStore) -> None:
+def _classify_import(
+    module: str, rel: str, line: int, provider_hits: _HitStore, framework_hits: _HitStore
+) -> None:
     normalized = module.lower().replace("_", "-")
     for label, markers in PROVIDER_IMPORTS.items():
         for marker in markers:
             mark = marker.lower().replace("_", "-")
-            if normalized == mark or normalized.startswith(mark + ".") or normalized.startswith(mark + "/"):
+            if (
+                normalized == mark
+                or normalized.startswith(mark + ".")
+                or normalized.startswith(mark + "/")
+            ):
                 provider_hits.add(
                     EvidenceHit(
                         kind="ai_provider",
@@ -1088,7 +1217,11 @@ def _classify_import(module: str, rel: str, line: int, provider_hits: _HitStore,
     for label, markers in FRAMEWORK_IMPORTS.items():
         for marker in markers:
             mark = marker.lower().replace("_", "-")
-            if normalized == mark or normalized.startswith(mark + ".") or normalized.startswith(mark + "/"):
+            if (
+                normalized == mark
+                or normalized.startswith(mark + ".")
+                or normalized.startswith(mark + "/")
+            ):
                 framework_hits.add(
                     EvidenceHit(
                         kind="framework",
@@ -1195,7 +1328,9 @@ def _infer_data_schema(path: Path, root: Path) -> EvidenceHit | None:
                     confidence="high",
                 )
         if ext in {".jsonl", ".ndjson"}:
-            for line_number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
+            for line_number, line in enumerate(
+                path.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1
+            ):
                 if not line.strip():
                     continue
                 data = json.loads(line)
@@ -1229,7 +1364,8 @@ def _infer_data_schema(path: Path, root: Path) -> EvidenceHit | None:
                     name=rel,
                     path=rel,
                     line=1,
-                    detail="Detected JSON array object fields: " + ", ".join(str(f) for f in fields),
+                    detail="Detected JSON array object fields: "
+                    + ", ".join(str(f) for f in fields),
                     confidence="medium",
                 )
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, csv.Error):
@@ -1249,7 +1385,21 @@ def _clean_model_name(value: str) -> str:
     if lower in {"model", "none", "unknown", "todo", "to complete", "your-model", "example"}:
         return ""
     if " " in clean:
-        known_tokens = ("gpt", "llama", "claude", "gemini", "mistral", "bert", "t5", "mixtral", "phi", "qwen", "falcon", "deepseek", "embedding")
+        known_tokens = (
+            "gpt",
+            "llama",
+            "claude",
+            "gemini",
+            "mistral",
+            "bert",
+            "t5",
+            "mixtral",
+            "phi",
+            "qwen",
+            "falcon",
+            "deepseek",
+            "embedding",
+        )
         if not any(token in lower for token in known_tokens) or len(clean.split()) > 6:
             return ""
     return clean
@@ -1260,26 +1410,42 @@ def _redact_line(line: str) -> str:
     for _, pattern in SECRET_VALUE_PATTERNS:
         redacted = pattern.sub("[REDACTED]", redacted)
     redacted = SECRET_ASSIGN_RE.sub(lambda m: f"{m.group(1)} = [REDACTED]", redacted)
-    redacted = DOTENV_RE.sub(lambda m: f"{m.group(1)}=[REDACTED]" if _looks_like_secret_value(m.group(2).strip().strip('"\'')) else m.group(0), redacted)
+    redacted = DOTENV_RE.sub(
+        lambda m: (
+            f"{m.group(1)}=[REDACTED]"
+            if _looks_like_secret_value(m.group(2).strip().strip("\"'"))
+            else m.group(0)
+        ),
+        redacted,
+    )
     if len(redacted) > 180:
         redacted = redacted[:177] + "..."
     return redacted
 
 
 def _looks_like_secret_value(value: str) -> bool:
-    clean = value.strip().strip('"\'')
+    clean = value.strip().strip("\"'")
     if not clean:
         return False
-    placeholder_tokens = {"changeme", "change_me", "example", "placeholder", "dummy", "test", "your-key", "your_api_key", "none", "null"}
+    placeholder_tokens = {
+        "changeme",
+        "change_me",
+        "example",
+        "placeholder",
+        "dummy",
+        "test",
+        "your-key",
+        "your_api_key",
+        "none",
+        "null",
+    }
     if clean.lower() in placeholder_tokens:
         return False
     if clean.startswith("${") or clean.startswith("$env:") or clean.startswith("%"):
         return False
     if any(pattern.search(clean) for _, pattern in SECRET_VALUE_PATTERNS):
         return True
-    if len(clean) >= 20 and re.fullmatch(r"[A-Za-z0-9_./+=:-]+", clean):
-        return True
-    return False
+    return len(clean) >= 20 and bool(re.fullmatch(r"[A-Za-z0-9_./+=:-]+", clean))
 
 
 def _risk_signals(
@@ -1299,40 +1465,85 @@ def _risk_signals(
     license_name: str,
 ) -> list[str]:
     risks: list[str] = []
-    cloud = {"OpenAI", "Azure OpenAI / Azure AI", "Anthropic", "Google Gemini / Vertex AI", "Cohere", "Groq", "Mistral"}
+    cloud = {
+        "OpenAI",
+        "Azure OpenAI / Azure AI",
+        "Anthropic",
+        "Google Gemini / Vertex AI",
+        "Cohere",
+        "Groq",
+        "Mistral",
+    }
     if ai_providers & cloud:
-        risks.append("External AI provider signals detected; document data sharing, key management, cost, latency, outage behavior, and provider model-version drift.")
-    if rag_hits or "Vector search" in ai_providers or "LangChain" in ai_providers or "LlamaIndex" in ai_providers:
-        risks.append("Retrieval/vector or orchestration signals detected; document prompt-injection defenses, source attribution, corpus freshness, and retrieval failure behavior.")
+        risks.append(
+            "External AI provider signals detected; document data sharing, key management, cost, latency, outage behavior, and provider model-version drift."
+        )
+    if (
+        rag_hits
+        or "Vector search" in ai_providers
+        or "LangChain" in ai_providers
+        or "LlamaIndex" in ai_providers
+    ):
+        risks.append(
+            "Retrieval/vector or orchestration signals detected; document prompt-injection defenses, source attribution, corpus freshness, and retrieval failure behavior."
+        )
     if tool_hits:
-        risks.append("Agent/tool-calling signals detected; document allowed tools, side effects, permission boundaries, audit logs, and human approval requirements.")
+        risks.append(
+            "Agent/tool-calling signals detected; document allowed tools, side effects, permission boundaries, audit logs, and human approval requirements."
+        )
     if route_hits:
-        risks.append("Application/API routes detected; document input schemas, authn/authz assumptions, rate limits, error handling, and abuse controls.")
+        risks.append(
+            "Application/API routes detected; document input schemas, authn/authz assumptions, rate limits, error handling, and abuse controls."
+        )
     if data_files:
-        risks.append("Repository contains or references data files; document provenance, license, privacy, schema, and retention rules before publishing.")
+        risks.append(
+            "Repository contains or references data files; document provenance, license, privacy, schema, and retention rules before publishing."
+        )
     if not eval_paths:
-        risks.append("No dedicated eval or benchmark paths detected; add release-blocking AI behavior regression tests before claiming production readiness.")
+        risks.append(
+            "No dedicated eval or benchmark paths detected; add release-blocking AI behavior regression tests before claiming production readiness."
+        )
     if not test_paths:
-        risks.append("No test paths detected; add unit/integration tests for non-AI logic and smoke tests for AI flows.")
+        risks.append(
+            "No test paths detected; add unit/integration tests for non-AI logic and smoke tests for AI flows."
+        )
     if secret_hits:
-        risks.append("Potential committed secret material detected; inspect, remove, rotate, and add prevention checks before open-sourcing.")
+        risks.append(
+            "Potential committed secret material detected; inspect, remove, rotate, and add prevention checks before open-sourcing."
+        )
     if ai_providers and not env_vars:
-        risks.append("AI provider signals found but no environment variable names detected; document configuration and avoid hard-coded credentials.")
+        risks.append(
+            "AI provider signals found but no environment variable names detected; document configuration and avoid hard-coded credentials."
+        )
     if license_name == "Not declared":
-        risks.append("No repository license was detected; add a license before public open-source release.")
+        risks.append(
+            "No repository license was detected; add a license before public open-source release."
+        )
     if not workflow_paths:
-        risks.append("No GitHub workflow was detected; add CI to run tests and CardForge lint on pull requests.")
+        risks.append(
+            "No GitHub workflow was detected; add CI to run tests and CardForge lint on pull requests."
+        )
     if not docker_present:
-        risks.append("No Docker or compose file detected; document runtime setup clearly for reproducible deployment.")
+        risks.append(
+            "No Docker or compose file detected; document runtime setup clearly for reproducible deployment."
+        )
     return risks
 
 
-def _maintenance_signals(root: Path, test_paths: list[str], workflow_paths: list[str], docker_present: bool, lock_files: list[str]) -> list[str]:
+def _maintenance_signals(
+    root: Path,
+    test_paths: list[str],
+    workflow_paths: list[str],
+    docker_present: bool,
+    lock_files: list[str],
+) -> list[str]:
     signals: list[str] = []
     if test_paths:
         signals.append(f"Tests detected: {', '.join(test_paths[:8])}.")
     else:
-        signals.append("No tests were detected; add automated tests before relying on generated AI behavior.")
+        signals.append(
+            "No tests were detected; add automated tests before relying on generated AI behavior."
+        )
     if workflow_paths:
         signals.append(f"CI workflows detected: {', '.join(workflow_paths[:8])}.")
     else:
@@ -1340,11 +1551,15 @@ def _maintenance_signals(root: Path, test_paths: list[str], workflow_paths: list
     if lock_files:
         signals.append(f"Dependency lockfiles detected: {', '.join(lock_files[:8])}.")
     else:
-        signals.append("No dependency lockfile detected; pin or lock dependencies for reproducible releases.")
+        signals.append(
+            "No dependency lockfile detected; pin or lock dependencies for reproducible releases."
+        )
     if docker_present:
         signals.append("Container or compose configuration detected.")
     else:
-        signals.append("No Docker/compose file detected; document local and production runtime setup.")
+        signals.append(
+            "No Docker/compose file detected; document local and production runtime setup."
+        )
     for name in ("SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CHANGELOG.md"):
         if (root / name).exists():
             signals.append(f"Repository governance file detected: {name}.")
@@ -1430,7 +1645,13 @@ def _first_paragraph(text: str) -> str | None:
         if line.startswith("```"):
             in_code = not in_code
             continue
-        if in_code or not line or line.startswith("#") or line.startswith("!") or line.startswith("["):
+        if (
+            in_code
+            or not line
+            or line.startswith("#")
+            or line.startswith("!")
+            or line.startswith("[")
+        ):
             if lines:
                 break
             continue
@@ -1544,13 +1765,38 @@ def _looks_like_test(rel: str) -> bool:
 def _looks_like_eval(rel: str) -> bool:
     lower = rel.lower()
     parts = lower.split("/")
-    return any(part in {"eval", "evals", "evaluation", "evaluations", "benchmarks", "benchmark", "golden", "goldens"} for part in parts) or lower.endswith(("eval.py", "evals.py", "benchmark.py"))
+    return any(
+        part
+        in {
+            "eval",
+            "evals",
+            "evaluation",
+            "evaluations",
+            "benchmarks",
+            "benchmark",
+            "golden",
+            "goldens",
+        }
+        for part in parts
+    ) or lower.endswith(("eval.py", "evals.py", "benchmark.py"))
 
 
 def _looks_like_entrypoint(rel: str) -> bool:
     lower = rel.lower()
     name = lower.rsplit("/", 1)[-1]
-    return name in {"app.py", "main.py", "server.py", "manage.py", "streamlit_app.py", "index.js", "server.js", "app.js", "main.ts", "index.ts", "__main__.py"}
+    return name in {
+        "app.py",
+        "main.py",
+        "server.py",
+        "manage.py",
+        "streamlit_app.py",
+        "index.js",
+        "server.js",
+        "app.js",
+        "main.ts",
+        "index.ts",
+        "__main__.py",
+    }
 
 
 def _clean(value: str | None) -> str:

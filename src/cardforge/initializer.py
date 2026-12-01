@@ -19,6 +19,7 @@ from .evidence import RepoEvidence, analyze_repository
 from .exceptions import CardForgeError
 from .io import safe_write
 from .models import WriteResult
+from .presets import Preset, load_preset
 from .template_loader import render_template
 
 
@@ -37,6 +38,8 @@ class InitOptions:
     include_dataset: bool | None = None
     include_eval: bool | None = None
     github_action: bool | None = None
+    preset: str | None = None
+    preset_dir: str | None = None
     magic: bool = True
     yes: bool = False
     force: bool = False
@@ -74,9 +77,11 @@ def _choose_project_type(default: str = "ai-application") -> str:
     return raw
 
 
-def _resolve_project_type(options: InitOptions) -> str:
+def _resolve_project_type(options: InitOptions, preset: Preset | None = None) -> str:
     if options.project_type:
         project_type = options.project_type
+    elif preset is not None:
+        project_type = preset.project_type
     elif options.yes or not _can_prompt():
         project_type = "ai-application"
     else:
@@ -95,12 +100,22 @@ def _resolve_bool(value: bool | None, *, prompt_label: str, default: bool, yes: 
     return _prompt_bool(prompt_label, default)
 
 
-def _selected_cards(project_type: str, options: InitOptions, evidence: RepoEvidence | None) -> list[str]:
-    cards = list(PROJECT_TYPE_DEFAULT_CARDS[project_type])
-
-    include_model_default = "model_card" in cards or bool(evidence and evidence.ai_providers)
-    include_eval_default = "eval_card" in cards or bool(evidence and evidence.eval_paths)
-    include_dataset_default = "dataset_card" in cards or bool(evidence and evidence.data_files)
+def _selected_cards(
+    project_type: str,
+    options: InitOptions,
+    evidence: RepoEvidence | None,
+    preset: Preset | None = None,
+) -> list[str]:
+    if preset is not None:
+        cards = list(preset.cards)
+        include_model_default = "model_card" in cards
+        include_eval_default = "eval_card" in cards
+        include_dataset_default = "dataset_card" in cards
+    else:
+        cards = list(PROJECT_TYPE_DEFAULT_CARDS[project_type])
+        include_model_default = "model_card" in cards or bool(evidence and evidence.ai_providers)
+        include_eval_default = "eval_card" in cards or bool(evidence and evidence.eval_paths)
+        include_dataset_default = "dataset_card" in cards or bool(evidence and evidence.data_files)
 
     include_model = _resolve_bool(
         options.include_model,
@@ -152,11 +167,14 @@ def _initial_defaults(root: Path, evidence: RepoEvidence | None) -> dict[str, st
     if evidence is not None:
         return {
             "name": evidence.project_name or infer_project_name(root),
-            "description": evidence.description or "Repository purpose was not detected from metadata.",
+            "description": evidence.description
+            or "Repository purpose was not detected from metadata.",
             "license": evidence.license_name or infer_license(root),
             "author": "Maintainer not specified",
             "repository_url": evidence.repository_url or "Not detected",
-            "model_name": evidence.model_names[0] if evidence.model_names else "No model name detected during static scan",
+            "model_name": evidence.model_names[0]
+            if evidence.model_names
+            else "No model name detected during static scan",
             "dataset_source": (
                 f"Detected data files: {', '.join(evidence.data_files[:8])}"
                 if evidence.data_files
@@ -177,9 +195,12 @@ def _initial_defaults(root: Path, evidence: RepoEvidence | None) -> dict[str, st
 def run_init(options: InitOptions, stdout: TextIO = sys.stdout) -> int:
     root = options.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
+    preset = load_preset(options.preset, options.preset_dir) if options.preset else None
+    if preset is not None:
+        print(f"Preset: {preset.name} - {preset.description}", file=stdout)
     detection = detect_repository(root)
     evidence = analyze_repository(detection.root) if options.magic else None
-    project_type = _resolve_project_type(options)
+    project_type = _resolve_project_type(options, preset)
     defaults = _initial_defaults(detection.root, evidence)
 
     if options.yes or not _can_prompt():
@@ -195,18 +216,22 @@ def run_init(options: InitOptions, stdout: TextIO = sys.stdout) -> int:
         description = options.description or _prompt("Short description", defaults["description"])
         license_name = options.license_name or _prompt("License", defaults["license"])
         author = options.author or _prompt("Maintainer/author", defaults["author"])
-        repository_url = options.repository_url or _prompt("Repository URL", defaults["repository_url"])
+        repository_url = options.repository_url or _prompt(
+            "Repository URL", defaults["repository_url"]
+        )
         model_name = options.model_name or _prompt("Model provider/name", defaults["model_name"])
-        dataset_source = options.dataset_source or _prompt("Dataset source", defaults["dataset_source"])
+        dataset_source = options.dataset_source or _prompt(
+            "Dataset source", defaults["dataset_source"]
+        )
 
     github_action = _resolve_bool(
         options.github_action,
         prompt_label="Generate GitHub Action workflow for CardForge lint?",
-        default=True,
+        default=preset.github_action if preset is not None else True,
         yes=options.yes,
     )
 
-    card_keys = _selected_cards(project_type, options, evidence)
+    card_keys = _selected_cards(project_type, options, evidence, preset)
     card_keys_with_workflow = [*card_keys, "github_workflow"] if github_action else card_keys
 
     context = build_draft_context(

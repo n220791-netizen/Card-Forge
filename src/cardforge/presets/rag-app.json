@@ -1,0 +1,7 @@
+{
+  "name": "rag-app",
+  "description": "RAG assistant pack: project, model, dataset, and evaluation cards with retrieval-risk guidance and a CI gate.",
+  "project_type": "ai-application",
+  "cards": ["ai_project_card", "model_card", "dataset_card", "eval_card", "limitations"],
+  "github_action": true
+}

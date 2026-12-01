@@ -1,0 +1,7 @@
+{
+  "name": "minimal",
+  "description": "Minimal starter: one AI project card and a limitations note. No CI workflow, no model or dataset cards.",
+  "project_type": "ai-application",
+  "cards": ["ai_project_card", "limitations"],
+  "github_action": false
+}

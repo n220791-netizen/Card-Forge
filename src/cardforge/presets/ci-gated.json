@@ -1,0 +1,14 @@
+{
+  "name": "ci-gated",
+  "description": "Release-gated pack: every card type plus citation metadata and a strict CardForge CI workflow.",
+  "project_type": "ai-application",
+  "cards": [
+    "ai_project_card",
+    "model_card",
+    "dataset_card",
+    "eval_card",
+    "limitations",
+    "citation"
+  ],
+  "github_action": true
+}

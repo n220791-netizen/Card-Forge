@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible problem with CardForge
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve CardForge. Please include the exact command and full output so the problem can be reproduced quickly.
+  - type: input
+    id: version
+    attributes:
+      label: CardForge version
+      description: Run `cardforge --version`.
+      placeholder: "cardforge 1.4.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      options:
+        - analyze
+        - init
+        - lint
+        - status
+        - suggest
+        - export
+        - doctor
+        - badge
+        - presets
+        - schema
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did CardForge do instead? Paste the command and the full output.
+      placeholder: "I ran `cardforge lint` and expected PASS, but..."
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A minimal repository or file tree that triggers the problem. Redact any private code or secrets.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.13"

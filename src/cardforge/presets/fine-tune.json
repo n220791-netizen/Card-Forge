@@ -1,0 +1,7 @@
+{
+  "name": "fine-tune",
+  "description": "Fine-tuning pack: model, dataset, evaluation, limitations, and citation cards for trained artifacts.",
+  "project_type": "model",
+  "cards": ["model_card", "dataset_card", "eval_card", "limitations", "citation"],
+  "github_action": true
+}

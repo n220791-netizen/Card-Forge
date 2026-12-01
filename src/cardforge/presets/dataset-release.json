@@ -1,0 +1,7 @@
+{
+  "name": "dataset-release",
+  "description": "Dataset release pack: dataset card, limitations, and citation metadata with privacy and consent sections.",
+  "project_type": "dataset",
+  "cards": ["dataset_card", "limitations", "citation"],
+  "github_action": true
+}

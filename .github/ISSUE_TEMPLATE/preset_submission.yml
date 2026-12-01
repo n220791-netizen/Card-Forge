@@ -1,0 +1,40 @@
+name: Submit a card preset
+description: Contribute a new JSON preset to src/cardforge/presets
+title: "preset: "
+labels: ["preset", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Presets are small JSON files that bundle a project type, a card selection, and a CI preference. See `docs/presets.md` for the schema.
+  - type: input
+    id: name
+    attributes:
+      label: Preset name
+      description: Lowercase, hyphen-separated, and unique.
+      placeholder: "rag-app"
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: Preset JSON
+      description: Paste the full contents of the JSON file you want to add.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why this preset?
+      description: What kind of repository is it for, and why does it deserve a dedicated pack?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: The preset name is unique.
+        - label: Every card key is one of the documented logical card names.
+        - label: I have run `cardforge init --preset <name> --preset-dir <dir> --yes` against a sample repository.

@@ -58,8 +58,8 @@ This workflow is configured for PyPI Trusted Publishing. It does not require `PY
 The workflow publishes to PyPI only when a version tag is pushed:
 
 ```bash
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 The tag must match the version in `pyproject.toml`.

@@ -38,6 +38,8 @@ Creates `cardforge.toml`, selected cards, and optionally `.github/workflows/card
 | `--dataset` / `--no-dataset` | Include or exclude dataset card |
 | `--eval` / `--no-eval` | Include or exclude evaluation card |
 | `--github-action` / `--no-github-action` | Include or exclude workflow |
+| `--preset` | Use a bundled or local card preset |
+| `--preset-dir` | Directory of community card presets |
 | `--yes` | Non-interactive defaults |
 | `--force` | Overwrite existing files |
 | `--dry-run` | Print actions without writing |
@@ -71,6 +73,30 @@ Writes a Markdown or JSON report.
 ## `cardforge doctor`
 
 Checks CardForge runtime health.
+
+## `cardforge badge`
+
+Renders a shields.io-compatible SVG badge, Markdown snippet, or JSON payload. With
+`--status`, derives the message and color from `cardforge lint` for `--root`.
+
+```bash
+cardforge badge --format markdown
+cardforge badge --format svg --output cardforge.svg
+cardforge badge --status --root . --format markdown
+```
+
+See [Badges](badge.md).
+
+## `cardforge presets`
+
+Lists bundled presets, or presets from `--preset-dir`.
+
+```bash
+cardforge presets
+cardforge presets --format json
+```
+
+See [Presets](presets.md).
 
 ## `cardforge schema`
 
